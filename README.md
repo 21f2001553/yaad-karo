@@ -34,7 +34,7 @@ Insurance premiums, driving licence, PUC, FASTag, mobile recharges, credit card 
 
 | | |
 | --- | --- |
-| **Made for Indian homes** | 12 categories with smart defaults: PUC every 6 months, recharge every 28 days, rent agreement every 11 months, LIC yearly and more |
+| **Made for Indian homes** | 17 categories with smart defaults: insurance, vehicle, licences, cards, recharges and bills, OTT and subscriptions, loans and EMIs, school and college fees, taxes, kitchen and gas, warranties, medicines, check-ups, groceries, pets, home and custom. PUC every 6 months, recharge every 28 days, EMI monthly, gas cylinder every 45 days, ITR yearly |
 | **Any rhythm** | Once, daily, every 3 days, weekly, every 2 weeks, monthly, quarterly, every 6 months, yearly. Tap **Renewed** and it rolls to the next date |
 | **Reminders that nudge** | Phone alerts at 9:00 AM on the days you pick (30, 7, 1 days before, on the day) and a daily nudge when overdue |
 | **Free email alerts** | One daily email on alert days, even when the app is closed. Opt-in, confirmed, one-click unsubscribe |

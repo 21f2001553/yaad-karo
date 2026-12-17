@@ -27,7 +27,20 @@ const STEPS: { title: StringKey; body: StringKey }[] = [
   { title: 'welcome.step3.title', body: 'welcome.step3.body' },
 ];
 
-const QUICK: CategoryId[] = ['insurance', 'vehicle', 'recharges', 'documents', 'warranty', 'medicines'];
+const QUICK: CategoryId[] = [
+  'insurance',
+  'vehicle',
+  'recharges',
+  'subscriptions',
+  'loans',
+  'documents',
+  'education',
+  'taxes',
+  'kitchen',
+  'medicines',
+  'warranty',
+  'custom',
+];
 
 /** A static peek at the app, shown beside the hero on wide screens. */
 const PREVIEW: { category: CategoryId; title: string; meta: string; due: string; tone: 'overdue' | 'week' | 'month' }[] = [
