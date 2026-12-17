@@ -13,8 +13,8 @@ export interface SupportOption {
 }
 
 export const SUPPORT_OPTIONS: SupportOption[] = [
-  { id: 'chai', amount: 99 },
-  { id: 'meal', amount: 299 },
+  { id: 'chai', amount: 49 },
+  { id: 'meal', amount: 149 },
   { id: 'custom' },
 ];
 
