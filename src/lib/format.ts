@@ -17,8 +17,12 @@ export function repeatLabel(rule: RepeatRule): string {
     case 'none':
       return t('repeat.none');
     case 'days':
+      if (rule.every === 1) return t('repeat.day');
+      if (rule.every === 7) return t('repeat.week');
+      if (rule.every === 14) return t('repeat.fortnight');
       return t('repeat.days', { n: rule.every });
     case 'months':
+      if (rule.every === 3) return t('repeat.quarter');
       return rule.every === 1 ? t('repeat.month') : t('repeat.months', { n: rule.every });
     case 'years':
       return rule.every === 1 ? t('repeat.year') : t('repeat.years', { n: rule.every });

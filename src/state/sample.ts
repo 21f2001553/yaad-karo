@@ -6,7 +6,7 @@ export function sampleReminders(): ReminderDraft[] {
   const d = today();
   return [
     { title: 'Bike insurance', category: 'insurance', person: 'Me', dueDate: addDays(d, 5), repeat: { kind: 'years', every: 1 }, alertDays: [30, 7, 1, 0], amount: 1850, provider: 'ICICI Lombard' },
-    { title: 'Health insurance', category: 'insurance', person: 'Family', dueDate: addDays(d, 42), repeat: { kind: 'years', every: 1 }, alertDays: [30, 7, 1, 0], amount: 24500, provider: 'Star Health' },
+    { title: 'Health insurance', category: 'insurance', person: 'Everyone', dueDate: addDays(d, 42), repeat: { kind: 'years', every: 1 }, alertDays: [30, 7, 1, 0], amount: 24500, provider: 'Star Health' },
     { title: 'Mobile recharge', category: 'recharges', person: 'Amma', dueDate: addDays(d, 1), repeat: { kind: 'days', every: 28 }, alertDays: [3, 1, 0], amount: 299, provider: 'Jio' },
     { title: 'Electricity bill', category: 'recharges', person: 'Home', dueDate: addDays(d, -2), repeat: { kind: 'months', every: 1 }, alertDays: [3, 1, 0] },
     { title: 'PUC certificate', category: 'vehicle', person: 'Car', dueDate: addDays(d, 12), repeat: { kind: 'months', every: 6 }, alertDays: [7, 1, 0] },

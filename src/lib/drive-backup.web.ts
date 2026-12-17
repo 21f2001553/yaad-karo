@@ -3,86 +3,32 @@
  * short-lived token from Google and talks to Drive directly. Files go in the
  * hidden app-data folder, which only Yaad Karo can see (drive.appdata scope).
  */
-import { GOOGLE_CLIENT_ID } from '@/config';
+import { DRIVE_SCOPE, dropToken, getToken as getScopedToken, googleSignInAvailable } from './google-auth';
+import type { FamilyMember } from './family';
 import type { Reminder } from './types';
 
-const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const FILE_NAME = 'yaad-karo-backup.json';
 const DRIVE = 'https://www.googleapis.com/drive/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
 
-export const driveBackupAvailable = GOOGLE_CLIENT_ID.length > 0;
+export const driveBackupAvailable = googleSignInAvailable;
 
 export interface BackupFile {
   app: 'yaad-karo';
   version: 1;
   exportedAt: string;
   reminders: Reminder[];
+  /** Added after launch; older backups have no family list. */
+  family?: FamilyMember[];
 }
 
-interface TokenResponse {
-  access_token?: string;
-  expires_in?: number;
-  error?: string;
-}
-
-interface GoogleOAuth {
-  accounts: {
-    oauth2: {
-      initTokenClient(config: {
-        client_id: string;
-        scope: string;
-        callback: (r: TokenResponse) => void;
-        error_callback?: (e: { type: string; message?: string }) => void;
-      }): { requestAccessToken(o?: { prompt?: string }): void };
-    };
-  };
-}
-
-declare global {
-  var google: GoogleOAuth | undefined;
-}
-
-let scriptPromise: Promise<void> | null = null;
-let cached: { token: string; expiresAt: number } | null = null;
-
-function loadScript(): Promise<void> {
-  if (globalThis.google?.accounts) return Promise.resolve();
-  scriptPromise ??= new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = 'https://accounts.google.com/gsi/client';
-    s.async = true;
-    s.onload = () => resolve();
-    s.onerror = () => {
-      scriptPromise = null;
-      reject(new Error('Could not load Google sign-in. Check your internet connection.'));
-    };
-    document.head.appendChild(s);
-  });
-  return scriptPromise;
-}
-
-async function getToken(): Promise<string> {
-  if (cached && cached.expiresAt > Date.now() + 60_000) return cached.token;
-  await loadScript();
-  return new Promise((resolve, reject) => {
-    const client = globalThis.google!.accounts.oauth2.initTokenClient({
-      client_id: GOOGLE_CLIENT_ID,
-      scope: SCOPE,
-      callback: (r) => {
-        if (!r.access_token) return reject(new Error(r.error ?? 'Google sign-in was cancelled.'));
-        cached = { token: r.access_token, expiresAt: Date.now() + (r.expires_in ?? 3600) * 1000 };
-        resolve(r.access_token);
-      },
-      error_callback: (e) => reject(new Error(e.type === 'popup_closed' ? 'Google sign-in was cancelled.' : e.message ?? 'Google sign-in failed.')),
-    });
-    client.requestAccessToken({ prompt: '' });
-  });
+function getToken(): Promise<string> {
+  return getScopedToken([DRIVE_SCOPE]);
 }
 
 async function drive(path: string, token: string, init: RequestInit = {}, base = DRIVE): Promise<Response> {
   const res = await fetch(`${base}${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, ...(init.headers ?? {}) } });
-  if (res.status === 401) cached = null;
+  if (res.status === 401) dropToken([DRIVE_SCOPE]);
   if (!res.ok) throw new Error(`Google Drive error (${res.status}). Please try again.`);
   return res;
 }
@@ -95,9 +41,9 @@ async function findFile(token: string): Promise<{ id: string; modifiedTime: stri
 }
 
 /** Saves all reminders to the user's own Drive. Returns the backup time. */
-export async function backupToDrive(reminders: Reminder[]): Promise<string> {
+export async function backupToDrive(reminders: Reminder[], family: FamilyMember[] = []): Promise<string> {
   const token = await getToken();
-  const data: BackupFile = { app: 'yaad-karo', version: 1, exportedAt: new Date().toISOString(), reminders };
+  const data: BackupFile = { app: 'yaad-karo', version: 1, exportedAt: new Date().toISOString(), reminders, family };
   const content = JSON.stringify(data);
   const existing = await findFile(token);
   if (existing) {

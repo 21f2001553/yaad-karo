@@ -21,6 +21,8 @@ interface RemindersApi {
   setStatus(id: string, status: Reminder['status']): void;
   addSamples(): void;
   clearAll(): void;
+  /** Moves every reminder of one person to a new name, used when a family member is renamed. */
+  renamePerson(from: string, to: string): void;
   /** Replaces everything, used by restore from backup. */
   replaceAll(list: Reminder[]): void;
   /** Re-plan phone alerts, for example right after permission is granted. */
@@ -117,6 +119,14 @@ export function RemindersProvider({ children }: { children: ReactNode }) {
         askOnce();
       },
       clearAll: () => mutate(() => []),
+      renamePerson: (from, to) =>
+        mutate((prev) =>
+          prev.map((r) =>
+            r.person.trim().toLowerCase() === from.trim().toLowerCase()
+              ? { ...r, person: to.trim(), updatedAt: new Date().toISOString() }
+              : r,
+          ),
+        ),
       replaceAll: (list) => mutate(() => list),
       resync: () => syncAlerts(remindersRef.current),
     }),

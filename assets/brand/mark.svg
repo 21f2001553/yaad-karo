@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Yaad Karo mark: a ringing temple bell holding a diya flame. -->
+  <g fill="none" stroke="#0F766E" stroke-width="20" stroke-linecap="round">
+    <path d="M96 176 Q70 226 96 276"/>
+    <path d="M416 176 Q442 226 416 276"/>
+    <path d="M58 146 Q20 226 58 306" stroke-opacity=".45"/>
+    <path d="M454 146 Q492 226 454 306" stroke-opacity=".45"/>
+  </g>
+  <circle cx="256" cy="86" r="22" fill="#0F766E"/>
+  <path d="M256 100c-74 0-112 58-112 128v70c0 32-22 52-38 64h300c-16-12-38-32-38-64v-70c0-70-38-128-112-128z" fill="#0F766E"/>
+  <rect x="94" y="352" width="324" height="32" rx="16" fill="#115E59"/>
+  <circle cx="256" cy="414" r="28" fill="#F97316"/>
+  <path d="M256 168c34 44 44 76 30 104-9 18-51 18-60 0-14-28-4-60 30-104z" fill="#FDBA74"/>
+  <path d="M256 214c16 22 20 38 13 52-5 9-21 9-26 0-7-14-3-30 13-52z" fill="#FFF7ED"/>
+  <path d="M194 288h124c-8 30-34 46-62 46s-54-16-62-46z" fill="#F97316"/>
+</svg>

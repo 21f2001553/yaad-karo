@@ -10,3 +10,6 @@ export const ALERTS_API_URL = (process.env.EXPO_PUBLIC_ALERTS_API_URL ?? '').rep
 export const GOOGLE_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID ?? '';
 
 export const REPO_URL = 'https://github.com/21f2001553/yaad-karo';
+
+/** The live website, used in invites. */
+export const APP_URL = 'https://21f2001553.github.io/yaad-karo/';

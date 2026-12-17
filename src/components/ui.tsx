@@ -5,7 +5,7 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { getCategory } from '@/lib/categories';
 import type { CategoryId } from '@/lib/types';
-import { MAX_WIDTH, radius, space, useTheme } from '@/theme';
+import { MAX_WIDTH, fonts, radius, space, useTheme } from '@/theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -15,14 +15,17 @@ export function Screen({
   scroll = true,
   edges = ['top'],
   footer,
+  maxWidth = MAX_WIDTH,
 }: {
   children: ReactNode;
   scroll?: boolean;
   edges?: Edge[];
   footer?: ReactNode;
+  /** Landing pages use a wider column than lists and forms. */
+  maxWidth?: number;
 }) {
   const theme = useTheme();
-  const inner = <View style={styles.inner}>{children}</View>;
+  const inner = <View style={[styles.inner, { maxWidth }]}>{children}</View>;
   return (
     <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: theme.background }}>
       {scroll ? (
@@ -46,12 +49,12 @@ export function T({ variant = 'body', style, ...props }: TextProps & { variant?:
 }
 
 const textStyles = StyleSheet.create({
-  title: { fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },
-  heading: { fontSize: 18, fontWeight: '700' },
+  title: { fontSize: 28, fontFamily: fonts.bold, letterSpacing: -0.5 },
+  heading: { fontSize: 18, fontFamily: fonts.semibold },
   body: { fontSize: 16 },
   muted: { fontSize: 15 },
   small: { fontSize: 13 },
-  label: { fontSize: 13, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6 },
+  label: { fontSize: 12, fontFamily: fonts.semibold, textTransform: 'uppercase', letterSpacing: 0.8 },
 });
 
 export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
@@ -146,7 +149,7 @@ export function Button({
         style,
       ]}>
       {icon ? <Ionicons name={icon} size={18} color={fg} /> : null}
-      <Text style={{ color: fg, fontSize: 16, fontWeight: '700' }}>{label}</Text>
+      <Text style={{ color: fg, fontSize: 15, fontFamily: fonts.semibold }}>{label}</Text>
     </Pressable>
   );
 }
@@ -184,7 +187,7 @@ export function notify(message: string) {
 }
 
 const styles = StyleSheet.create({
-  inner: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', paddingHorizontal: space.lg },
+  inner: { width: '100%', alignSelf: 'center', paddingHorizontal: space.lg },
   scrollContent: { paddingBottom: 120 },
   chip: {
     flexDirection: 'row',

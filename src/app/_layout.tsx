@@ -1,3 +1,9 @@
+import {
+  Poppins_600SemiBold,
+  Poppins_700Bold,
+  Poppins_800ExtraBold,
+} from '@expo-google-fonts/poppins';
+import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -6,7 +12,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { t } from '@/i18n';
 import { configureNotifications, onNotificationOpened } from '@/lib/notifications';
+import { AccountProvider } from '@/state/account-context';
 import { EmailAlertsSync } from '@/state/email-alerts-sync';
+import { FamilyProvider } from '@/state/family-context';
 import { RemindersProvider } from '@/state/reminders-context';
 import { useTheme } from '@/theme';
 
@@ -16,6 +24,8 @@ export const unstable_settings = { initialRouteName: '(tabs)' };
 export default function RootLayout() {
   const scheme = useColorScheme();
   const theme = useTheme();
+  // Headings use Poppins; text falls back to the system font while it loads.
+  useFonts({ Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold });
 
   useEffect(() => {
     configureNotifications().catch(() => undefined);
@@ -39,16 +49,23 @@ export default function RootLayout() {
             border: theme.border,
           },
         }}>
-        <RemindersProvider>
-          <EmailAlertsSync />
-          <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-          <Stack screenOptions={{ headerShadowVisible: false, headerStyle: { backgroundColor: theme.background } }}>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="reminder/new" options={{ title: t('form.newTitle'), presentation: 'modal' }} />
-            <Stack.Screen name="reminder/[id]" options={{ title: '' }} />
-            <Stack.Screen name="reminder/edit/[id]" options={{ title: t('form.editTitle'), presentation: 'modal' }} />
-          </Stack>
-        </RemindersProvider>
+        <AccountProvider>
+          <FamilyProvider>
+            <RemindersProvider>
+              <EmailAlertsSync />
+              <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+              <Stack screenOptions={{ headerShadowVisible: false, headerStyle: { backgroundColor: theme.background } }}>
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                <Stack.Screen name="reminder/new" options={{ title: t('form.newTitle'), presentation: 'modal' }} />
+                <Stack.Screen name="reminder/[id]" options={{ title: '' }} />
+                <Stack.Screen name="reminder/edit/[id]" options={{ title: t('form.editTitle'), presentation: 'modal' }} />
+                <Stack.Screen name="family/[id]" options={{ title: '' }} />
+                <Stack.Screen name="about" options={{ title: t('tab.about') }} />
+                <Stack.Screen name="sign-in" options={{ headerShown: false, presentation: 'modal' }} />
+              </Stack>
+            </RemindersProvider>
+          </FamilyProvider>
+        </AccountProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );

@@ -2,25 +2,23 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router/js-tabs';
 import { useWindowDimensions } from 'react-native';
 
+import { Sidebar } from '@/components/sidebar';
 import { t } from '@/i18n';
 import { useTheme } from '@/theme';
 
 export default function TabsLayout() {
   const theme = useTheme();
-  // On laptops and tablets the tabs move to a sidebar.
+  // On laptops and tablets the tabs move to a sidebar with the logo.
   const wide = useWindowDimensions().width >= 900;
   return (
     <Tabs
+      tabBar={wide ? (props) => <Sidebar {...props} /> : undefined}
       screenOptions={{
         headerShown: false,
         tabBarPosition: wide ? 'left' : 'bottom',
-        tabBarVariant: wide ? 'material' : 'uikit',
-        tabBarLabelPosition: wide ? 'beside-icon' : 'below-icon',
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.textMuted,
-        tabBarStyle: wide
-          ? { backgroundColor: theme.surface, borderRightColor: theme.border, minWidth: 220, paddingTop: 24 }
-          : { backgroundColor: theme.surface, borderTopColor: theme.border },
+        tabBarStyle: { backgroundColor: theme.surface, borderTopColor: theme.border },
         tabBarLabelStyle: { fontWeight: '600' },
       }}>
       <Tabs.Screen
@@ -36,6 +34,15 @@ export default function TabsLayout() {
           title: t('tab.calendar'),
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons name={focused ? 'calendar' : 'calendar-outline'} color={color as string} size={size} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="family"
+        options={{
+          title: t('tab.family'),
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? 'people' : 'people-outline'} color={color as string} size={size} />
           ),
         }}
       />
