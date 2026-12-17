@@ -11,7 +11,8 @@
   <a href="https://21f2001553.github.io/yaad-karo/"><b>Try it live</b></a> ·
   <a href="#features">Features</a> ·
   <a href="#privacy">Privacy</a> ·
-  <a href="#contributing">Contribute</a>
+  <a href="#contributing">Contribute</a> ·
+  <a href="#support-and-connect">Offer a chai</a>
   <br/><br/>
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0F766E" />
   <img alt="Expo" src="https://img.shields.io/badge/Expo-58-F97316" />
@@ -132,7 +133,22 @@ To run the Worker locally: `cd worker && npm install && npx wrangler d1 migratio
 
 ## Contributing
 
-Issues and pull requests are welcome: bug reports, new categories, translations, design ideas. Run `npm test`, `npm run typecheck` and `npm run lint` before opening a pull request.
+Yaad Karo is open to everyone. You can:
+
+- **Report a bug or suggest a feature** in [Issues](https://github.com/21f2001553/yaad-karo/issues)
+- **Translate** it to Hindi, Telugu or your language ([how](CONTRIBUTING.md#translations))
+- **Suggest categories** and renewal rules for Indian paperwork
+- **Improve the design** or accessibility
+- **Write code:** pick a `good first issue` and open a pull request
+- **Share it** with your family and star the repo
+
+Read the [Contributing guide](CONTRIBUTING.md) to get set up in five minutes.
+
+## Support and connect
+
+Yaad Karo is free and ad-free. If it saves you a late fee, you can [offer a chai](https://21f2001553.github.io/yaad-karo/support) (₹99), a meal, or any amount by UPI at `tallamvisist@upi`.
+
+Say hello on [LinkedIn](https://www.linkedin.com/in/visist-tallam/).
 
 ## License
 

@@ -6,6 +6,7 @@ import { Avatar, GoogleButton } from '@/components/brand';
 import { DriveBackupCard, EmailAlertsCard } from '@/components/settings-cloud';
 import { Button, Card, Chip, Screen, Section, T, confirmAction, notify } from '@/components/ui';
 import { REPO_URL } from '@/config';
+import { LINKEDIN_URL } from '@/lib/support';
 import { t } from '@/i18n';
 import {
   getPermission,
@@ -152,6 +153,8 @@ export default function SettingsScreen() {
         <Card style={{ gap: space.md }}>
           <T variant="muted">{t('settings.about.body')}</T>
           <Button label={t('settings.about.open')} variant="secondary" icon="information-circle" onPress={() => router.push('/about')} />
+          <Button label={t('support.nav')} variant="secondary" icon="cafe" onPress={() => router.push('/support')} />
+          <Button label="LinkedIn" variant="ghost" icon="logo-linkedin" onPress={() => Linking.openURL(LINKEDIN_URL)} />
           <Button label={t('settings.about.source')} variant="ghost" icon="logo-github" onPress={() => Linking.openURL(REPO_URL)} />
         </Card>
       </Section>

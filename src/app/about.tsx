@@ -6,6 +6,7 @@ import { Linking, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Wordmark } from '@/components/brand';
 import { Button, Card, Screen, Section, T, type IconName } from '@/components/ui';
 import { REPO_URL } from '@/config';
+import { LINKEDIN_URL } from '@/lib/support';
 import { t, type StringKey } from '@/i18n';
 import { WIDE_WIDTH, fonts, radius, space, useTheme } from '@/theme';
 
@@ -47,7 +48,7 @@ export default function AboutScreen() {
         <T style={{ fontSize: 17, lineHeight: 25, color: theme.text }}>{t('about.tagline')}</T>
         <View style={styles.row}>
           <Button label={t('about.github')} icon="logo-github" onPress={() => Linking.openURL(REPO_URL)} />
-          <Button label={t('about.contribute')} icon="language" variant="secondary" onPress={() => Linking.openURL(`${REPO_URL}#translations`)} />
+          <Button label={t('about.contribute')} icon="language" variant="secondary" onPress={() => Linking.openURL(`${REPO_URL}/blob/main/CONTRIBUTING.md#translations`)} />
         </View>
       </View>
 
@@ -109,6 +110,28 @@ export default function AboutScreen() {
           <T variant="small" style={{ lineHeight: 20 }}>
             {t('about.tech')}
           </T>
+        </Card>
+      </Section>
+
+      <Section title={t('about.contributeTitle')}>
+        <Card style={{ gap: space.md }}>
+          <T style={{ lineHeight: 23 }}>{t('about.contributeBody')}</T>
+          <Button
+            label={t('about.contributeCta')}
+            icon="git-pull-request"
+            variant="secondary"
+            onPress={() => Linking.openURL(`${REPO_URL}/blob/main/CONTRIBUTING.md`)}
+          />
+        </Card>
+      </Section>
+
+      <Section title={t('about.supportTitle')}>
+        <Card style={{ gap: space.md }}>
+          <T style={{ lineHeight: 23 }}>{t('about.supportBody')}</T>
+          <View style={styles.row}>
+            <Button label={t('support.nav')} icon="cafe" onPress={() => router.push('/support')} style={{ backgroundColor: theme.accent }} />
+            <Button label="LinkedIn" icon="logo-linkedin" variant="secondary" onPress={() => Linking.openURL(LINKEDIN_URL)} />
+          </View>
         </Card>
       </Section>
 

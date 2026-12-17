@@ -190,6 +190,10 @@ export function Welcome({ onSample }: { onSample: () => void }) {
           <Pressable onPress={() => router.push('/about')} style={styles.footerLink} accessibilityRole="link">
             <T style={{ color: '#fff', fontWeight: '700' }}>{t('welcome.learnMore')}</T>
           </Pressable>
+          <Pressable onPress={() => router.push('/support')} style={styles.footerLink} accessibilityRole="link">
+            <Ionicons name="cafe" size={16} color="#fff" />
+            <T style={{ color: '#fff', fontWeight: '700' }}>{t('support.nav')}</T>
+          </Pressable>
           <Pressable onPress={() => Linking.openURL(REPO_URL)} style={styles.footerLink} accessibilityRole="link">
             <Ionicons name="logo-github" size={16} color="#fff" />
             <T style={{ color: '#fff', fontWeight: '700' }}>GitHub</T>

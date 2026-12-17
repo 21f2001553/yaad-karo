@@ -11,5 +11,5 @@ export const GOOGLE_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID ?? '';
 
 export const REPO_URL = 'https://github.com/21f2001553/yaad-karo';
 
-/** The live website, used in invites. */
-export const APP_URL = 'https://21f2001553.github.io/yaad-karo/';
+/** The live website, used in invites. Each host sets its own at build time. */
+export const APP_URL = process.env.EXPO_PUBLIC_APP_URL || 'https://21f2001553.github.io/yaad-karo/';

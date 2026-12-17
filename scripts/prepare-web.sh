@@ -6,6 +6,13 @@ if [ -n "$BASE" ]; then
   sed -i "s#href=\"/manifest.json\"#href=\"$BASE/manifest.json\"#; s#href=\"/apple-touch-icon.png\"#href=\"$BASE/apple-touch-icon.png\"#" dist/index.html
   sed -i "s#\"start_url\": \"/\"#\"start_url\": \"$BASE/\"#; s#\"src\": \"/#\"src\": \"$BASE/#g" dist/manifest.json
 fi
-# Single-page app: serve the app for every unknown path.
-cp dist/index.html dist/404.html
+# Social preview links point at the host this copy is deployed to.
+if [ -n "${SITE_URL:-}" ]; then
+  sed -i "s#https://21f2001553.github.io/yaad-karo/#$SITE_URL#g" dist/index.html
+fi
+# Single-page app: serve the app for every unknown path. Cloudflare Pages does
+# this itself when there is no 404.html, so SPA_FALLBACK=0 skips the copy.
+if [ "${SPA_FALLBACK:-1}" = "1" ]; then
+  cp dist/index.html dist/404.html
+fi
 touch dist/.nojekyll
