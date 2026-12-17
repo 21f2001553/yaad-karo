@@ -1,12 +1,12 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { AddFab } from '@/components/fab';
 import { ReminderCard } from '@/components/reminder-card';
-import { Button, CategoryIcon, Chip, Screen, Section, T } from '@/components/ui';
+import { Chip, Screen, Section, T } from '@/components/ui';
+import { Welcome } from '@/components/welcome';
 import { t, type StringKey } from '@/i18n';
-import { CATEGORIES, getCategory } from '@/lib/categories';
+import { CATEGORIES } from '@/lib/categories';
 import { sortByDue, urgencyOf } from '@/lib/reminders';
 import type { CategoryId, Reminder, Urgency } from '@/lib/types';
 import { useReminders } from '@/state/reminders-context';
@@ -44,18 +44,18 @@ export default function HomeScreen() {
   return (
     <View style={{ flex: 1 }}>
       <Screen>
-        <View style={{ paddingTop: space.lg }}>
-          <T variant="muted">{greeting()}</T>
-          <T variant="title">{t('appName')}</T>
-          <T variant="muted" style={{ marginTop: 2 }}>
-            {t('tagline')}
-          </T>
-        </View>
-
         {reminders.length === 0 ? (
-          <EmptyState onSample={addSamples} />
+          <Welcome onSample={addSamples} />
         ) : (
           <>
+            <View style={{ paddingTop: space.lg }}>
+              <T variant="muted">{greeting()}</T>
+              <T variant="title">{t('appName')}</T>
+              <T variant="muted" style={{ marginTop: 2 }}>
+                {t('tagline')}
+              </T>
+            </View>
+
             <View style={styles.stats}>
               <Stat label={t('home.stat.overdue')} value={count('overdue')} color={theme.urgency.overdue} />
               <Stat label={t('home.stat.week')} value={count('week')} color={theme.urgency.week} />
@@ -92,7 +92,7 @@ export default function HomeScreen() {
           </>
         )}
       </Screen>
-      <AddFab />
+      {reminders.length ? <AddFab /> : null}
     </View>
   );
 }
@@ -109,51 +109,8 @@ function Stat({ label, value, color }: { label: string; value: number; color: st
   );
 }
 
-function EmptyState({ onSample }: { onSample: () => void }) {
-  const theme = useTheme();
-  const quick: CategoryId[] = ['insurance', 'vehicle', 'recharges', 'documents', 'warranty', 'medicines'];
-  return (
-    <View style={{ marginTop: space.xl, gap: space.lg }}>
-      <View style={[styles.hero, { backgroundColor: theme.primarySoft }]}>
-        <T variant="heading">{t('home.empty.title')}</T>
-        <T variant="muted">{t('home.empty.body')}</T>
-        <Button label={t('home.empty.cta')} icon="add" onPress={() => router.push('/reminder/new')} />
-        <Button label={t('home.empty.sample')} variant="ghost" onPress={onSample} />
-      </View>
-      <T variant="label">{t('home.quickAdd')}</T>
-      <View style={styles.quickGrid}>
-        {quick.map((id) => (
-          <Pressable
-            key={id}
-            onPress={() => router.push({ pathname: '/reminder/new', params: { category: id } })}
-            style={({ pressed }) => [
-              styles.quickItem,
-              { backgroundColor: theme.surface, borderColor: theme.border, opacity: pressed ? 0.8 : 1 },
-            ]}>
-            <CategoryIcon id={id} size={44} />
-            <T variant="small" style={{ color: theme.text, fontWeight: '600', textAlign: 'center' }}>
-              {t(getCategory(id).label)}
-            </T>
-          </Pressable>
-        ))}
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: space.sm, marginTop: space.xl },
   stat: { flex: 1, padding: space.md, borderRadius: radius.md, borderWidth: 1, gap: 2 },
   filters: { gap: space.sm, paddingTop: space.lg, paddingRight: space.lg },
-  hero: { padding: space.xl, borderRadius: radius.lg, gap: space.md },
-  quickGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  quickItem: {
-    width: '31.5%',
-    alignItems: 'center',
-    gap: space.sm,
-    paddingVertical: space.lg,
-    paddingHorizontal: space.xs,
-    borderRadius: radius.md,
-    borderWidth: 1,
-  },
 });
