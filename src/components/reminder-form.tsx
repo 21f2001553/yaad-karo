@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, TextInput, View, type TextInputProps } from 'react-native';
 
 import { t } from '@/i18n';
+import { cleanBank, knownBanks, looksLikeFullNumber } from '@/lib/autopay';
 import { CATEGORIES, getCategory } from '@/lib/categories';
 import { addDays, addMonths, addYears, formatDay } from '@/lib/dates';
 import { alertLabel, repeatLabel, sameRepeat } from '@/lib/format';
 import type { CategoryId, Reminder, ReminderDraft, RepeatRule } from '@/lib/types';
+import { useReminders } from '@/state/reminders-context';
 import { radius, space, useTheme } from '@/theme';
 import { MonthGrid, monthOf, type MonthRef } from './month-grid';
 import { Button, Card, Chip, Section, T, notify } from './ui';
@@ -26,6 +28,9 @@ const REPEAT_OPTIONS: RepeatRule[] = [
 ];
 
 const ALERT_OPTIONS = [0, 1, 3, 7, 15, 30, 60];
+
+/** Quick picks for "Debited from" when the person has not named a bank before. */
+const COMMON_BANKS = ['SBI', 'HDFC', 'ICICI', 'Axis', 'Kotak', 'Bank of Baroda', 'Canara', 'Union Bank'];
 
 function Input(props: TextInputProps) {
   const theme = useTheme();
@@ -75,6 +80,11 @@ export function ReminderForm({
   const [amount, setAmount] = useState(initial?.amount ? String(initial.amount) : '');
   const [provider, setProvider] = useState(initial?.provider ?? '');
   const [notes, setNotes] = useState(initial?.notes ?? '');
+  const [autoPay, setAutoPay] = useState(initial?.autoPay ?? startCat.autoPay ?? false);
+  const [autoTouched, setAutoTouched] = useState(!!initial);
+  const [payFrom, setPayFrom] = useState(initial?.payFrom ?? '');
+  const { reminders } = useReminders();
+  const banks = [...new Set([...knownBanks(reminders), ...COMMON_BANKS])].slice(0, 10);
   // Category defaults apply until the user picks repeat/alerts themselves.
   const [touched, setTouched] = useState(!!initial);
 
@@ -84,6 +94,7 @@ export function ReminderForm({
 
   const pickCategory = (id: CategoryId) => {
     setCategory(id);
+    if (!autoTouched) setAutoPay(getCategory(id).autoPay ?? false);
     if (!touched) {
       const c = getCategory(id);
       setRepeat(c.repeat);
@@ -106,6 +117,10 @@ export function ReminderForm({
       notify(t('form.errorTitle'));
       return;
     }
+    if (autoPay && looksLikeFullNumber(payFrom)) {
+      notify(t('autopay.fullNumber'));
+      return;
+    }
     const parsed = Number(amount.replace(/[^0-9.]/g, ''));
     onSubmit({
       title: title.trim(),
@@ -117,6 +132,8 @@ export function ReminderForm({
       amount: amount && Number.isFinite(parsed) && parsed > 0 ? parsed : undefined,
       provider: provider.trim() || undefined,
       notes: notes.trim() || undefined,
+      autoPay: autoPay || undefined,
+      payFrom: autoPay ? cleanBank(payFrom) || undefined : undefined,
       status: initial?.status,
     });
   };
@@ -198,6 +215,40 @@ export function ReminderForm({
         </View>
       </Section>
 
+      <Section title={t('autopay.toggle')}>
+        <Card style={{ gap: space.md }}>
+          <Pressable
+            onPress={() => {
+              setAutoTouched(true);
+              setAutoPay(!autoPay);
+            }}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: autoPay }}
+            aria-checked={autoPay}
+            style={styles.switchRow}>
+            <T style={{ flex: 1, color: theme.text, lineHeight: 21 }}>{t('autopay.toggleBody')}</T>
+            {/* The whole row is the button; the switch only shows the state. */}
+            <View pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Switch value={autoPay} trackColor={{ true: theme.primary, false: theme.border }} thumbColor="#fff" />
+            </View>
+          </Pressable>
+          {autoPay ? (
+            <View style={{ gap: space.sm }}>
+              <T variant="small">{t('autopay.from')}</T>
+              <Input value={payFrom} onChangeText={setPayFrom} placeholder={t('autopay.fromPlaceholder')} maxLength={60} autoCapitalize="words" />
+              <View style={styles.wrap}>
+                {banks.map((b) => (
+                  <Chip key={b} label={b} icon="business" selected={cleanBank(payFrom).toLowerCase() === b.toLowerCase()} onPress={() => setPayFrom(b)} />
+                ))}
+              </View>
+              <T variant="small" style={{ color: theme.textMuted }}>
+                {t('autopay.hint')}
+              </T>
+            </View>
+          ) : null}
+        </Card>
+      </Section>
+
       <Section title={t('form.optional')}>
         <T variant="small">{t('form.amount')}</T>
         <Input value={amount} onChangeText={setAmount} keyboardType="numeric" placeholder="0" />
@@ -214,6 +265,7 @@ export function ReminderForm({
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   input: {
     borderWidth: 1,
     borderRadius: radius.md,

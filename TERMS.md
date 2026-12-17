@@ -8,7 +8,7 @@ Yaad Karo is free to use. The source code is available under the MIT License, wh
 
 ## Reminders are a helping hand
 
-Yaad Karo helps you remember dates, but you remain responsible for your own renewals, payments and deadlines. Always check the exact dates and amounts with your insurer, bank, school, government office or other provider.
+Yaad Karo helps you remember dates, but you remain responsible for your own renewals, payments and deadlines. Always check the exact dates and amounts with your insurer, bank, school, government office or other provider. The auto-debit list is only a reminder from what you typed; it is not connected to any bank and cannot see your balance.
 
 Alerts can be delayed or missed: phones can block notifications, browsers cannot alert when closed, and emails can land in spam. We are not liable for any fine, penalty, late fee, lapsed policy, missed payment or other loss that comes from a missed or wrong reminder.
 

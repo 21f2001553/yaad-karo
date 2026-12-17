@@ -20,6 +20,8 @@ export function validReminders(input: unknown): Reminder[] {
       str(x.title, 200) &&
       str(x.person, 100) &&
       str(x.dueDate, 10) &&
+      (x.autoPay === undefined || typeof x.autoPay === 'boolean') &&
+      (x.payFrom === undefined || str(x.payFrom, 60)) &&
       isValidDay(x.dueDate) &&
       CATEGORIES.some((c) => c.id === x.category) &&
       (x.status === 'active' || x.status === 'done') &&

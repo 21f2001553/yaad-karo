@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { AutoDebits } from '@/components/auto-debits';
 import { CalendarConnect } from '@/components/calendar-connect';
 import { AddFab } from '@/components/fab';
 import { SpendSummary } from '@/components/spend-summary';
@@ -76,6 +77,10 @@ export default function CalendarScreen() {
               onPress={() => router.push({ pathname: '/reminder/new', params: { date: selected } })}
             />
           ) : null}
+        </Section>
+
+        <Section title={t('autopay.section')}>
+          <AutoDebits reminders={reminders} today={today} />
         </Section>
 
         <Section title={t('spend.title')}>

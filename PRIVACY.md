@@ -11,11 +11,11 @@ Effective 17 December 2026. Yaad Karo is a free, open-source reminder app mainta
 
 ## Data that stays on your device
 
-Reminders (title, category, due date, repeat, alert days, person, and optional amount, provider and notes), family members (name, relation, colour, and optional email and phone), and your profile if you sign in. Clearing the app data or your browser storage, or using Settings > Delete all reminders, removes it.
+Reminders (title, category, due date, repeat, alert days, person, and optional amount, provider, notes and the auto-debit bank label you type, such as "HDFC savings"), family members (name, relation, colour, and optional email and phone), and your profile if you sign in. Clearing the app data or your browser storage, or using Settings > Delete all reminders, removes it.
 
 ## Email alerts (optional)
 
-If you turn on email alerts we store your email address and, for active reminders only, the title, person, due date and alert days. Amounts, providers and notes are never sent. We use this only to email you on your alert days.
+If you turn on email alerts we store your email address and, for active reminders only, the title, person, due date and alert days. Amounts, providers, notes and auto-debit bank labels are never sent. We use this only to email you on your alert days.
 
 Turning email alerts off, in the app or with the link in any email, deletes your address and these reminder copies straight away.
 
