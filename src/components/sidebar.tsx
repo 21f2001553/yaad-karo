@@ -10,7 +10,7 @@ import { t } from '@/i18n';
 import { useAccount } from '@/state/account-context';
 import { fonts, radius, space, useTheme } from '@/theme';
 import { Avatar, Wordmark } from './brand';
-import { LanguageSwitch } from './language-switch';
+import { DisplayControls } from './display-controls';
 import { LegalLinks } from './legal-links';
 import type { IconName } from './ui';
 
@@ -30,7 +30,7 @@ export function Sidebar({ state, descriptors, emitter, navigateToTab }: BottomTa
     <SafeAreaView edges={['top', 'bottom', 'left']} style={[styles.bar, { backgroundColor: theme.surface, borderRightColor: theme.border }]}>
       <Wordmark size={22} style={{ marginBottom: space.lg, paddingHorizontal: space.sm }} />
       <View style={{ paddingHorizontal: space.sm, marginBottom: space.lg }}>
-        <LanguageSwitch />
+        <DisplayControls />
       </View>
       {state.routes.map((route, index) => {
         const focused = state.index === index;

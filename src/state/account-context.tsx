@@ -13,6 +13,8 @@ export interface Account extends GoogleProfile {
   signedInAt: string;
   /** How the person proved their email. Older saved accounts are Google ones. */
   provider?: 'google' | 'email';
+  /** When the person ticked "I agree to the Terms of Use and Privacy Policy" on the sign-in page. */
+  agreedAt?: string;
 }
 
 interface AccountApi {
@@ -57,14 +59,16 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(async () => {
     const profile = await signInWithGoogle();
-    const account: Account = { ...profile, signedInAt: new Date().toISOString(), provider: 'google' };
+    const now = new Date().toISOString();
+    const account: Account = { ...profile, signedInAt: now, agreedAt: now, provider: 'google' };
     save({ account, onboarded: true });
     return account;
   }, [save]);
 
   const signInWithEmail = useCallback(
     (name: string, email: string) => {
-      const account: Account = { name: name.trim() || email.split('@')[0], email, signedInAt: new Date().toISOString(), provider: 'email' };
+      const now = new Date().toISOString();
+      const account: Account = { name: name.trim() || email.split('@')[0], email, signedInAt: now, agreedAt: now, provider: 'email' };
       setLoginHint(email);
       save({ account, onboarded: true });
       return account;

@@ -12,7 +12,7 @@ Yaad Karo is in its **early, first-version stage**: a working website with phone
 | --- | --- |
 | **Phone apps** | Android APK and iOS app from the same Expo codebase: phone alerts, Google sign-in and Drive backup on mobile |
 | **Desktop apps** | Windows, macOS and Linux apps (for example with Electron or Tauri), with system notifications |
-| **Languages** | Hindi and Telugu are in. Next: Tamil, Kannada, Marathi, Bengali and more (copy `src/i18n/hi.ts`) |
+| **Languages** | 11 are in (English, Hindi and Telugu in full; Kannada, Tamil, Malayalam, French, Swedish, Japanese, Chinese and Korean on the main screens). Next: Marathi, Bengali, Gujarati, and finishing the longer pages |
 | **Family sharing on phones** | The encrypted family list works on the website; bring it to the phone app (needs Web Crypto on Hermes) |
 | **Smart add** | Scan a policy, bill or receipt and fill in the date automatically, on the device |
 | **Premium** | WhatsApp reminders on your chosen rhythm (daily, every 3 days, weekly, monthly, quarterly) |
@@ -26,7 +26,7 @@ Have another idea? [Open an issue](https://github.com/21f2001553/yaad-karo/issue
 | You like... | You can... |
 | --- | --- |
 | Using the app | [Report a bug](https://github.com/21f2001553/yaad-karo/issues/new?labels=bug) or [suggest a feature](https://github.com/21f2001553/yaad-karo/issues/new?labels=idea) |
-| Languages | Translate the app to Tamil, Kannada, Marathi, Bengali or your language, or improve the Hindi and Telugu ([how](#translations)) |
+| Languages | Translate the app to Marathi, Bengali, Gujarati or your language, finish the longer pages in the partial languages, or improve any wording ([how](#translations)) |
 | Indian paperwork | Suggest categories and defaults: renewal cycles, documents, government deadlines |
 | Design | Improve screens, icons, illustrations or accessibility |
 | Code | Pick an issue labelled `good first issue` or `help wanted` and open a pull request |
@@ -71,7 +71,7 @@ Every string on screen is in `src/i18n/en.ts`. To add a language:
 2. Translate the values from `en.ts`. Keep the keys and the `{placeholders}` exactly as they are.
 3. Register it in `src/i18n/index.ts` (`LOCALES`, `dictionaries` and the month and weekday names) and open a pull request.
 
-Hindi (`hi.ts`) and Telugu (`te.ts`) are already in. Native speakers, please suggest better wording.
+Hindi (`hi.ts`) and Telugu (`te.ts`) cover every page. Kannada, Tamil, Malayalam, French, Swedish, Japanese, Chinese and Korean cover the main screens; the longer pages (About, Features, Premium, Settings cards) still fall back to English. Native speakers, please fill these in or suggest better wording.
 
 Partial translations are welcome: untranslated keys fall back to English.
 

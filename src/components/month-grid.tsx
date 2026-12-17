@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { monthGrid, monthNames, parseDay, weekdayNames } from '@/lib/dates';
+import { monthGrid, monthYear, parseDay, weekdayNames } from '@/lib/dates';
 import { radius, useTheme } from '@/theme';
 import { T } from './ui';
 
@@ -65,7 +65,7 @@ export function MonthGrid({
           {navButton('chevron-back', -1, 'Previous month')}
         </View>
         <T variant="heading">
-          {monthNames[month.month]} {month.year}
+          {monthYear(month.year, month.month)}
         </T>
         <View style={styles.navGroup}>
           {navButton('chevron-forward', 1, 'Next month')}

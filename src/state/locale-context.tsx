@@ -1,27 +1,22 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { setLocale, type Locale } from '@/i18n';
+import { LOCALES, setLocale, type Locale } from '@/i18n';
+import { loadThemeMode } from './theme-mode';
 
 const KEY = 'yaadkaro:lang';
 
-/** The browser's or phone's own language, when it is one we have. */
-function deviceLocale(): Locale {
-  const lang = typeof navigator !== 'undefined' ? (navigator.language ?? '').toLowerCase() : '';
-  if (lang.startsWith('hi')) return 'hi';
-  if (lang.startsWith('te')) return 'te';
-  return 'en';
-}
+const isLocale = (v: unknown): v is Locale => LOCALES.some((l) => l.id === v);
 
 const Ctx = createContext<{ locale: Locale; change(l: Locale): void } | null>(null);
 
-/** Holds the app language. Renders nothing until the saved choice is loaded, so text never flickers. */
+/** Holds the app language. English is the default; only a choice the person made changes it. Renders nothing until the saved choice is loaded, so text never flickers. */
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const [locale, setState] = useState<Locale | null>(null);
 
   useEffect(() => {
-    AsyncStorage.getItem(KEY)
-      .then((saved) => (saved === 'en' || saved === 'hi' || saved === 'te' ? saved : deviceLocale()))
+    Promise.all([AsyncStorage.getItem(KEY), loadThemeMode()])
+      .then(([saved]) => (isLocale(saved) ? saved : 'en'))
       .catch(() => 'en' as Locale)
       .then((l) => {
         setLocale(l);

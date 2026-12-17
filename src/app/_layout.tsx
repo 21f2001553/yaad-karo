@@ -7,9 +7,9 @@ import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { FeedbackHost } from '@/components/feedback-host';
 import { t } from '@/i18n';
 import { configureNotifications, onNotificationOpened } from '@/lib/notifications';
 import { AccountProvider } from '@/state/account-context';
@@ -18,6 +18,7 @@ import { FamilyProvider } from '@/state/family-context';
 import { FamilyShareProvider } from '@/state/family-share';
 import { LocaleProvider, useLocale } from '@/state/locale-context';
 import { RemindersProvider } from '@/state/reminders-context';
+import { useScheme } from '@/state/theme-mode';
 import { useTheme } from '@/theme';
 
 // Deep links (for example tapping an alert) still get a back button to Home.
@@ -33,7 +34,7 @@ export default function RootLayout() {
 
 function AppShell() {
   const { locale } = useLocale();
-  const scheme = useColorScheme();
+  const scheme = useScheme();
   const theme = useTheme();
   // Headings use Poppins; text falls back to the system font while it loads.
   useFonts({ Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold });
@@ -82,6 +83,7 @@ function AppShell() {
                 <Stack.Screen name="acknowledgements" options={{ title: t('legal.acks') }} />
                 <Stack.Screen name="sign-in" options={{ headerShown: false, presentation: 'modal' }} />
               </Stack>
+              <FeedbackHost />
               </FamilyShareProvider>
             </RemindersProvider>
           </FamilyProvider>
