@@ -111,6 +111,7 @@ export const en = {
   'support.pay': 'Pay ₹{amount} with any UPI app',
   'support.how': 'Scan the QR code or copy the UPI ID, then pay ₹{amount} in GPay, PhonePe, Paytm or BHIM.',
   'support.howAny': 'Scan the QR code or copy the UPI ID, then pay any amount in GPay, PhonePe, Paytm or BHIM.',
+  'support.qrError': 'Getting an error after scanning? Use the UPI ID instead: open your UPI app, choose "Pay to UPI ID", enter {id} and the amount, and proceed. Thank you 🙂',
   'support.openApp': 'Open my UPI app',
   'support.phoneTip': 'On this phone? Copy the UPI ID and paste it in your UPI app under "Pay to UPI ID". You can also screenshot the QR and scan it from your gallery.',
   'support.payAny': 'Pay with any UPI app',
