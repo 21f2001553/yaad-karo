@@ -125,7 +125,7 @@ function Preview() {
 /** First-run screen: explains the idea and gets people to their first reminder. */
 export function Welcome({ onSample }: { onSample: () => void }) {
   const theme = useTheme();
-  const { account } = useAccount();
+  const { account, ready } = useAccount();
   const { width } = useWindowDimensions();
   const wide = width >= 1100;
   const columns = width >= 700 ? 3 : 2;
@@ -150,12 +150,17 @@ export function Welcome({ onSample }: { onSample: () => void }) {
             <Button label={t('home.empty.cta')} icon="add" onPress={() => router.push('/reminder/new')} />
             <Button label={t('home.empty.sample')} icon="sparkles" variant="secondary" onPress={onSample} />
           </View>
-          {account ? (
-            <View style={styles.signedIn}>
+          {!ready ? null : account ? (
+            <View style={[styles.signedIn, { flexWrap: 'wrap' }]}>
               <Avatar name={account.name} picture={account.picture} size={28} />
               <T variant="small" style={{ color: theme.text }}>
                 {t('welcome.signedInAs', { name: firstName(account) ?? account.name })}
               </T>
+              <Pressable onPress={() => router.push('/features')} accessibilityRole="link" hitSlop={8}>
+                <T variant="small" style={{ color: theme.primary, fontFamily: fonts.semibold }}>
+                  {t('about.allFeatures')} →
+                </T>
+              </Pressable>
             </View>
           ) : googleSignInAvailable ? (
             <View style={{ alignSelf: 'flex-start' }}>
