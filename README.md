@@ -68,9 +68,25 @@ tests/            Node test runner tests for src/lib
 
 Every string on screen comes from `src/i18n/en.ts`. Copy it to `hi.ts` or `te.ts`, translate the values (keep the keys and `{placeholders}`), and register it in `src/i18n/index.ts`.
 
+## Email alerts and Google Drive backup
+
+Both are optional and free.
+
+- **Email alerts:** a small Cloudflare Worker (`worker/`) stores only the title, person, due date and alert days of the reminders of people who turn on email alerts. It sends one email a day at 9:00 AM IST through [Brevo](https://www.brevo.com)'s free plan (300 emails a day). Every email has a one-click link to turn alerts off. Sign-up needs email confirmation, so nobody can subscribe someone else.
+- **Google Drive backup (website):** the browser signs in with Google and saves `yaad-karo-backup.json` in the hidden app-data folder of the user's own Drive (`drive.appdata` scope). No server is involved.
+
+### Setting them up
+
+1. **Cloudflare:** create an API token from the "Edit Cloudflare Workers" template, add **D1: Edit**, and add GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+2. **Brevo:** verify a sender email, create an API key, and add GitHub secrets `BREVO_API_KEY` and `ALERT_FROM_EMAIL`.
+3. **Google:** create an OAuth "Web application" client with the Drive API enabled, add the website's origin, and save the client ID as the GitHub Actions variable `GOOGLE_CLIENT_ID`.
+4. Re-run the "Deploy email alerts to Cloudflare" and "Deploy website to GitHub Pages" workflows.
+
+To run the Worker locally: `cd worker && npm install && npx wrangler d1 migrations apply yaad-karo --local && npx wrangler dev --var DRY_RUN:1`. Emails are logged instead of sent, and `GET /__run-daily` runs the daily job by hand.
+
 ## Roadmap
 
-- Google Drive backup and restore (to the user's own Drive), custom categories, PIN or fingerprint lock
+- Custom categories, PIN or fingerprint lock, Drive backup in the phone app
 - Hindi and Telugu
 - Website hosting and an Android APK
 - Family sharing, then a paid tier with WhatsApp, call and email alerts

@@ -1,0 +1,135 @@
+/**
+ * Pure logic for the daily email run, shared with the app's date helpers.
+ * No Cloudflare APIs here, so it is unit tested with plain Node.
+ */
+import { daysBetween, formatDay } from '../../src/lib/dates.ts';
+
+export const OVERDUE_NAG_DAYS = 3;
+
+export interface StoredReminder {
+  id: string;
+  title: string;
+  person: string;
+  due_date: string;
+  alert_days: number[];
+}
+
+export interface DueAlert {
+  reminder: StoredReminder;
+  daysLeft: number;
+}
+
+/** Today's date in India as YYYY-MM-DD, whatever the server's time zone. */
+export function todayInIndia(now: Date): string {
+  const ist = new Date(now.getTime() + 5.5 * 3_600_000);
+  return ist.toISOString().slice(0, 10);
+}
+
+/** Which reminders should be emailed today, skipping ones already sent. */
+export function alertsForToday(
+  reminders: StoredReminder[],
+  today: string,
+  alreadySent: (r: StoredReminder, daysLeft: number) => boolean,
+): DueAlert[] {
+  const out: DueAlert[] = [];
+  for (const r of reminders) {
+    const daysLeft = daysBetween(today, r.due_date);
+    const wanted = r.alert_days.includes(daysLeft) || (daysLeft < 0 && daysLeft >= -OVERDUE_NAG_DAYS);
+    if (wanted && !alreadySent(r, daysLeft)) out.push({ reminder: r, daysLeft });
+  }
+  return out.sort((a, b) => a.daysLeft - b.daysLeft);
+}
+
+export function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+}
+
+function whenText(daysLeft: number): string {
+  if (daysLeft === 0) return 'Due today';
+  if (daysLeft === 1) return 'Due tomorrow';
+  if (daysLeft > 1) return `Due in ${daysLeft} days`;
+  return daysLeft === -1 ? '1 day overdue' : `${-daysLeft} days overdue`;
+}
+
+function whenColor(daysLeft: number): string {
+  if (daysLeft < 0) return '#DC2626';
+  if (daysLeft <= 7) return '#EA7A0C';
+  return '#CA8A04';
+}
+
+export function digestSubject(alerts: DueAlert[]): string {
+  const first = alerts[0];
+  const head = `${first.reminder.title}: ${whenText(first.daysLeft).toLowerCase()}`;
+  return alerts.length === 1 ? `Yaad Karo · ${head}` : `Yaad Karo · ${head} and ${alerts.length - 1} more`;
+}
+
+export function digestHtml(alerts: DueAlert[], appUrl: string, unsubscribeUrl: string): string {
+  const rows = alerts
+    .map(
+      ({ reminder: r, daysLeft }) => `
+      <tr><td style="padding:14px 16px;border-bottom:1px solid #E3E1EF">
+        <div style="font-size:16px;font-weight:700;color:#16142B">${escapeHtml(r.title)}</div>
+        <div style="font-size:13px;color:#6B6880;margin-top:2px">${escapeHtml(r.person)} · ${formatDay(r.due_date, true)}</div>
+        <div style="font-size:13px;font-weight:700;margin-top:4px;color:${whenColor(daysLeft)}">${whenText(daysLeft)}</div>
+      </td></tr>`,
+    )
+    .join('');
+  return `<!doctype html><html><body style="margin:0;background:#F6F5FB;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;padding:24px">
+    <tr><td style="background:#4338CA;border-radius:16px 16px 0 0;padding:20px 24px;color:#fff">
+      <div style="font-size:22px;font-weight:800">Yaad Karo</div>
+      <div style="font-size:14px;opacity:.85">Your reminders for today</div>
+    </td></tr>
+    <tr><td style="background:#fff"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table></td></tr>
+    <tr><td style="background:#fff;border-radius:0 0 16px 16px;padding:20px 16px">
+      <a href="${appUrl}" style="display:inline-block;background:#4338CA;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px">Open Yaad Karo</a>
+      <p style="font-size:13px;color:#6B6880">Done already? Open the app and tap <b>Renewed</b> so we stop reminding you.</p>
+    </td></tr>
+    <tr><td style="padding:16px;font-size:12px;color:#6B6880;text-align:center">
+      You get this because you turned on email alerts in Yaad Karo.
+      <a href="${unsubscribeUrl}" style="color:#6B6880">Turn off email alerts</a>
+    </td></tr>
+  </table></body></html>`;
+}
+
+export function verifyHtml(verifyUrl: string): string {
+  return `<!doctype html><html><body style="margin:0;background:#F6F5FB;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;padding:24px">
+    <tr><td style="background:#fff;border-radius:16px;padding:28px 24px">
+      <div style="font-size:22px;font-weight:800;color:#4338CA">Yaad Karo</div>
+      <p style="font-size:16px;color:#16142B">Please confirm your email to start getting reminder alerts at 9:00 AM on the days you choose.</p>
+      <a href="${verifyUrl}" style="display:inline-block;background:#4338CA;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px">Confirm my email</a>
+      <p style="font-size:13px;color:#6B6880">If you didn't ask for this, ignore this email and nothing will be sent.</p>
+    </td></tr>
+  </table></body></html>`;
+}
+
+const MAX_REMINDERS = 500;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Validates and trims what the app sends; drops anything malformed. */
+export function sanitizeReminders(input: unknown): StoredReminder[] {
+  if (!Array.isArray(input)) return [];
+  const out: StoredReminder[] = [];
+  for (const raw of input.slice(0, MAX_REMINDERS)) {
+    if (!raw || typeof raw !== 'object') continue;
+    const r = raw as Record<string, unknown>;
+    if (typeof r.id !== 'string' || typeof r.title !== 'string' || typeof r.dueDate !== 'string') continue;
+    if (!DAY.test(r.dueDate) || r.status === 'done') continue;
+    const days = Array.isArray(r.alertDays)
+      ? r.alertDays.filter((n): n is number => Number.isInteger(n) && n >= 0 && n <= 365).slice(0, 10)
+      : [];
+    out.push({
+      id: r.id.slice(0, 64),
+      title: r.title.slice(0, 120),
+      person: typeof r.person === 'string' ? r.person.slice(0, 60) : 'Me',
+      due_date: r.dueDate,
+      alert_days: days,
+    });
+  }
+  return out;
+}
+
+export function isEmail(s: unknown): s is string {
+  return typeof s === 'string' && s.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+}

@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { t } from '@/i18n';
 import { configureNotifications, onNotificationOpened } from '@/lib/notifications';
+import { EmailAlertsSync } from '@/state/email-alerts-sync';
 import { RemindersProvider } from '@/state/reminders-context';
 import { useTheme } from '@/theme';
 
@@ -39,6 +40,7 @@ export default function RootLayout() {
           },
         }}>
         <RemindersProvider>
+          <EmailAlertsSync />
           <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
           <Stack screenOptions={{ headerShadowVisible: false, headerStyle: { backgroundColor: theme.background } }}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
