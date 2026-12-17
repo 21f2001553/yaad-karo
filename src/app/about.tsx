@@ -144,7 +144,10 @@ export default function AboutScreen() {
               <T style={{ flex: 1 }}>{t(r)}</T>
             </View>
           ))}
-          <Button label={t('premium.open')} icon="logo-whatsapp" variant="secondary" onPress={() => router.push('/premium')} />
+          <View style={styles.row}>
+            <Button label={t('about.allFeatures')} icon="sparkles" onPress={() => router.push('/features')} />
+            <Button label={t('premium.open')} icon="logo-whatsapp" variant="secondary" onPress={() => router.push('/premium')} />
+          </View>
         </Card>
       </Section>
 

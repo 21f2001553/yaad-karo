@@ -154,6 +154,7 @@ export default function SettingsScreen() {
         <Card style={{ gap: space.md }}>
           <T variant="muted">{t('settings.about.body')}</T>
           <Button label={t('settings.about.open')} variant="secondary" icon="information-circle" onPress={() => router.push('/about')} />
+          <Button label={t('features.nav')} variant="secondary" icon="sparkles" onPress={() => router.push('/features')} />
           <Button label={t('support.nav')} variant="secondary" icon="cafe" onPress={() => router.push('/support')} />
           <Button label="LinkedIn" variant="ghost" icon="logo-linkedin" onPress={() => Linking.openURL(LINKEDIN_URL)} />
           <LegalLinks />
