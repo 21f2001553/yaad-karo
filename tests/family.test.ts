@@ -58,3 +58,13 @@ test('UPI links carry the amount and note', async () => {
   assert.equal(upiLink(99), 'upi://pay?pa=tallamvisist%40upi&pn=Yaad%20Karo&am=99.00&cu=INR&tn=Chai%20for%20Yaad%20Karo');
   assert.ok(!upiLink(null).includes('am='));
 });
+
+test('backups are validated before restore', async () => {
+  const { validReminders, validMembers } = await import('../src/lib/validate.ts');
+  const good = { ...r('1', 'Me'), repeat: { kind: 'months', every: 1 } };
+  const bad = [null, { ...good, dueDate: '2026-13-40' }, { ...good, category: 'evil' }, { ...good, alertDays: ['x'] }, { ...good, repeat: { kind: 'days', every: -1 } }];
+  assert.equal(validReminders([good, ...bad]).length, 1);
+  assert.deepEqual(validReminders('nope'), []);
+  assert.equal(validMembers([m('Amma', 'parent'), { ...m('X', 'parent'), color: 'red;x' }, { name: 1 }]).length, 0);
+  assert.equal(validMembers([{ ...m('Amma', 'parent'), color: '#0F766E' }]).length, 1);
+});

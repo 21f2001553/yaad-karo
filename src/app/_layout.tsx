@@ -63,6 +63,9 @@ export default function RootLayout() {
                 <Stack.Screen name="about" options={{ title: t('tab.about') }} />
                 <Stack.Screen name="premium" options={{ title: t('premium.badge') }} />
                 <Stack.Screen name="support" options={{ title: t('support.nav') }} />
+                <Stack.Screen name="privacy" options={{ title: t('legal.privacy') }} />
+                <Stack.Screen name="terms" options={{ title: t('legal.terms') }} />
+                <Stack.Screen name="acknowledgements" options={{ title: t('legal.acks') }} />
                 <Stack.Screen name="sign-in" options={{ headerShown: false, presentation: 'modal' }} />
               </Stack>
             </RemindersProvider>

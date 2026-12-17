@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Linking, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Wordmark } from '@/components/brand';
+import { LegalLinks } from '@/components/legal-links';
 import { Button, Card, Screen, Section, T, type IconName } from '@/components/ui';
 import { REPO_URL } from '@/config';
 import { LINKEDIN_URL } from '@/lib/support';
@@ -34,7 +35,7 @@ const PRIVACY: { icon: IconName; key: StringKey }[] = [
   { icon: 'logo-google', key: 'about.privacy4' },
 ];
 
-const ROADMAP: StringKey[] = ['about.road6', 'about.road3', 'about.road1', 'about.road2', 'about.road4'];
+const ROADMAP: StringKey[] = ['about.road1', 'about.road7', 'about.road6', 'about.road3', 'about.road2', 'about.road4'];
 
 export default function AboutScreen() {
   const theme = useTheme();
@@ -150,6 +151,7 @@ export default function AboutScreen() {
       <View style={{ alignItems: 'center', gap: 4, marginTop: space.xxl }}>
         <T variant="muted">{t('about.made')}</T>
         <T variant="small">{t('about.version', { v: Constants.expoConfig?.version ?? '1.0.0' })} · MIT</T>
+        <LegalLinks />
       </View>
     </Screen>
   );

@@ -6,6 +6,7 @@
 import { DRIVE_SCOPE, dropToken, getToken as getScopedToken, googleSignInAvailable } from './google-auth';
 import type { FamilyMember } from './family';
 import type { Reminder } from './types';
+import { validMembers, validReminders } from './validate';
 
 const FILE_NAME = 'yaad-karo-backup.json';
 const DRIVE = 'https://www.googleapis.com/drive/v3';
@@ -67,5 +68,6 @@ export async function restoreFromDrive(): Promise<BackupFile | null> {
   const res = await drive(`/files/${file.id}?alt=media`, token);
   const data = (await res.json()) as BackupFile;
   if (data?.app !== 'yaad-karo' || !Array.isArray(data.reminders)) throw new Error('The backup file is not a Yaad Karo backup.');
-  return data;
+  // Only well-formed entries are restored.
+  return { ...data, reminders: validReminders(data.reminders), family: validMembers(data.family) };
 }

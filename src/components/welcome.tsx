@@ -10,6 +10,7 @@ import type { CategoryId } from '@/lib/types';
 import { firstName, useAccount } from '@/state/account-context';
 import { fonts, radius, space, useTheme } from '@/theme';
 import { Avatar, GoogleButton, Wordmark } from './brand';
+import { LegalLinks } from './legal-links';
 import { Button, CategoryIcon, T, type IconName } from './ui';
 
 const FEATURES: { icon: IconName; title: StringKey; body: StringKey }[] = [
@@ -30,6 +31,7 @@ const STEPS: { title: StringKey; body: StringKey }[] = [
 const QUICK: CategoryId[] = [
   'insurance',
   'vehicle',
+  'warranty',
   'recharges',
   'subscriptions',
   'loans',
@@ -38,7 +40,6 @@ const QUICK: CategoryId[] = [
   'taxes',
   'kitchen',
   'medicines',
-  'warranty',
   'custom',
 ];
 
@@ -213,6 +214,9 @@ export function Welcome({ onSample }: { onSample: () => void }) {
           </Pressable>
         </View>
       </View>
+      <View style={{ marginBottom: space.xl }}>
+        <LegalLinks />
+      </View>
     </View>
   );
 }
@@ -235,6 +239,6 @@ const styles = StyleSheet.create({
   previewRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, paddingLeft: space.sm, borderBottomWidth: 1, overflow: 'hidden' },
   previewBar: { position: 'absolute', left: 0, top: 10, bottom: 10, width: 3, borderRadius: 2 },
   renewPill: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: space.md, paddingVertical: 6, borderRadius: radius.pill, marginTop: space.sm },
-  footer: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.md, padding: space.xl, borderRadius: radius.lg, marginBottom: space.xl },
+  footer: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.md, padding: space.xl, borderRadius: radius.lg },
   footerLink: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: 'rgba(255,255,255,0.5)', paddingHorizontal: space.md, paddingVertical: 8, borderRadius: radius.md },
 });

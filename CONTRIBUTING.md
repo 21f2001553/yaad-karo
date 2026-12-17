@@ -2,6 +2,25 @@
 
 Thank you for helping! Yaad Karo is a free, private reminder app for Indian households, and it gets better with every person who joins in. You don't need to be an expert, and you don't need to write code.
 
+## Where we are
+
+Yaad Karo is in its **early, first-version stage**: a working website with phone apps on the way. That makes it a great time to join, because ideas and code you add now shape the whole product. Contributions of every size are welcome, and first-time contributors especially.
+
+## Roadmap: where you can help next
+
+| Area | What's planned |
+| --- | --- |
+| **Phone apps** | Android APK and iOS app from the same Expo codebase: phone alerts, Google sign-in and Drive backup on mobile |
+| **Desktop apps** | Windows, macOS and Linux apps (for example with Electron or Tauri), with system notifications |
+| **Family sharing** | One family list shared through the parent's own Google Drive, with each member signing in with their Gmail |
+| **Languages** | Hindi and Telugu first, then Tamil, Kannada, Marathi, Bengali and more |
+| **Smart add** | Scan a policy, bill or receipt and fill in the date automatically, on the device |
+| **Premium** | WhatsApp reminders on your chosen rhythm (daily, every 3 days, weekly, monthly, quarterly) |
+| **Integrations** | Add to Google Calendar, export to `.ics`, home-screen widgets |
+| **Accessibility** | Screen-reader polish, larger text, high-contrast mode |
+
+Have another idea? [Open an issue](https://github.com/21f2001553/yaad-karo/issues/new?labels=idea). We read every one.
+
 ## Ways to help
 
 | You like... | You can... |
@@ -53,6 +72,10 @@ Every string on screen is in `src/i18n/en.ts`. To add a language:
 3. Register it in `src/i18n/index.ts` and open a pull request.
 
 Partial translations are welcome: untranslated keys fall back to English.
+
+## Security
+
+Found a security problem? Please report it privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Code of conduct
 

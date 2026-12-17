@@ -5,6 +5,7 @@ import { ActivityIndicator, Platform, Pressable, StyleSheet, TextInput, View } f
 
 import { Avatar, GoogleButton, Wordmark } from '@/components/brand';
 import { EmailCodeVerifier } from '@/components/email-code';
+import { LegalLinks } from '@/components/legal-links';
 import { Button, Screen, T, notify, type IconName } from '@/components/ui';
 import { t } from '@/i18n';
 import { emailCodeAvailable } from '@/lib/email-code';
@@ -125,6 +126,13 @@ export default function SignInScreen() {
             close();
           }}
         />
+
+        <View style={{ gap: 4 }}>
+          <T variant="small" style={{ textAlign: 'center' }}>
+            {t('legal.agree')}
+          </T>
+          <LegalLinks acks={false} />
+        </View>
 
         <View style={{ gap: space.md, marginTop: space.sm }}>
           {PROMISES.map((p) => (

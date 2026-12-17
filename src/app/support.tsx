@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 
+import { LegalLinks } from '@/components/legal-links';
 import { QrCode } from '@/components/qr-code';
 import { Button, Card, Screen, Section, T, notify, type IconName } from '@/components/ui';
 import { APP_URL, REPO_URL } from '@/config';
@@ -114,6 +115,7 @@ export default function SupportScreen() {
         <T variant="small" style={{ textAlign: 'center' }}>
           {t('support.note')}
         </T>
+        <LegalLinks acks={false} />
       </Card>
 
       <Section title={t('support.otherTitle')}>

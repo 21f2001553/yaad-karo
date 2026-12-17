@@ -69,12 +69,48 @@ function corsHeaders(req: Request, env: Env): Record<string, string> {
     : { Vary: 'Origin' };
 }
 
+const SECURITY_HEADERS: Record<string, string> = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
+  'Strict-Transport-Security': 'max-age=31536000',
+  'Cache-Control': 'no-store',
+};
+
 function json(req: Request, env: Env, body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json', ...corsHeaders(req, env) },
+    headers: { 'Content-Type': 'application/json', ...SECURITY_HEADERS, ...corsHeaders(req, env) },
   });
 }
+
+/** Per-hour counters in D1. Returns false once `limit` is reached in the current hour. */
+async function allow(env: Env, bucket: string, id: string, limit: number): Promise<boolean> {
+  const hour = new Date().toISOString().slice(0, 13);
+  const key = `${bucket}:${await sha256(id)}:${hour}`;
+  const row = await env.DB.prepare(
+    `INSERT INTO rate_limits (key, count, expires_at) VALUES (?, 1, datetime('now', '+2 hours'))
+     ON CONFLICT(key) DO UPDATE SET count = count + 1 RETURNING count`,
+  )
+    .bind(key)
+    .first<{ count: number }>();
+  return (row?.count ?? 1) <= limit;
+}
+
+async function sha256(s: string): Promise<string> {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(d).slice(0, 12), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function clientIp(req: Request): string {
+  return req.headers.get('CF-Connecting-IP') ?? 'unknown';
+}
+
+function tooMany(req: Request, env: Env): Response {
+  return json(req, env, { error: 'Too many requests. Please try again in an hour.' }, 429);
+}
+
+const MAX_BODY_BYTES = 256 * 1024;
 
 function page(title: string, message: string, appUrl: string): Response {
   const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head>
@@ -84,7 +120,30 @@ function page(title: string, message: string, appUrl: string): Response {
   <h1 style="font-size:20px;color:#13302D">${title}</h1><p style="color:#5F6F6C">${message}</p>
   <a href="${appUrl}" style="display:inline-block;background:#0F766E;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px">Open Yaad Karo</a>
   </div></body></html>`;
-  return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  return new Response(html, {
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+      ...SECURITY_HEADERS,
+    },
+  });
+}
+
+/**
+ * Links in emails open a page with a button instead of acting straight away:
+ * mail scanners open links automatically, and that must not confirm or
+ * cancel anything on the person's behalf.
+ */
+function confirmPage(title: string, message: string, action: string, button: string, appUrl: string): Response {
+  return page(
+    title,
+    `${message}</p><form method="post" action="${escapeAttr(action)}"><button type="submit" style="background:#F97316;color:#fff;border:0;font-weight:700;font-size:16px;padding:12px 20px;border-radius:10px;cursor:pointer">${button}</button></form><p>`,
+    appUrl,
+  );
+}
+
+function escapeAttr(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
 async function sendEmail(env: Env, to: string, subject: string, html: string): Promise<void> {
@@ -128,10 +187,15 @@ async function handle(req: Request, env: Env): Promise<Response> {
     return json(req, env, { ok: true, service: 'yaad-karo-alerts' });
   }
 
+  if (Number(req.headers.get('Content-Length') ?? 0) > MAX_BODY_BYTES) {
+    return json(req, env, { error: 'Request too large.' }, 413);
+  }
+
   if (path === '/api/subscribe' && req.method === 'POST') {
     const body = (await req.json().catch(() => null)) as { email?: unknown } | null;
     const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
     if (!isEmail(email)) return json(req, env, { error: 'Please enter a valid email address.' }, 400);
+    if (!(await allow(env, 'sub-ip', clientIp(req), 5))) return tooMany(req, env);
 
     // Throttle confirmation emails to one per address every few minutes, so
     // the form can't be used to flood someone's inbox.
@@ -158,6 +222,11 @@ async function handle(req: Request, env: Env): Promise<Response> {
 
   if (path === '/api/verify' && req.method === 'GET') {
     const code = url.searchParams.get('code') ?? '';
+    return confirmPage('Confirm email alerts', 'Tap the button to start getting Yaad Karo reminders by email.', `/api/verify?code=${encodeURIComponent(code)}`, 'Confirm my email', env.APP_URL);
+  }
+
+  if (path === '/api/verify' && req.method === 'POST') {
+    const code = url.searchParams.get('code') ?? '';
     const row = await env.DB.prepare('SELECT token, email FROM subscriptions WHERE verify_code = ?')
       .bind(code)
       .first<{ token: string; email: string }>();
@@ -165,10 +234,15 @@ async function handle(req: Request, env: Env): Promise<Response> {
     await env.DB.prepare('UPDATE subscriptions SET verified = 1 WHERE token = ?').bind(row.token).run();
     // One address, one live subscription: drop older unconfirmed sign-ups.
     await env.DB.prepare('DELETE FROM subscriptions WHERE email = ? AND token != ? AND verified = 0').bind(row.email, row.token).run();
-    return page('Email confirmed', `Alerts will arrive at ${row.email} at 9:00 AM on your alert days.`, env.APP_URL);
+    return page('Email confirmed', `Alerts will arrive at ${escapeAttr(row.email)} at 9:00 AM on your alert days.`, env.APP_URL);
   }
 
   if (path === '/api/unsubscribe' && req.method === 'GET') {
+    const code = url.searchParams.get('code') ?? '';
+    return confirmPage('Turn off email alerts?', 'You will stop getting reminder emails from Yaad Karo.', `/api/unsubscribe?code=${encodeURIComponent(code)}`, 'Turn off email alerts', env.APP_URL);
+  }
+
+  if (path === '/api/unsubscribe' && req.method === 'POST') {
     const code = url.searchParams.get('code') ?? '';
     const row = await env.DB.prepare('SELECT token FROM subscriptions WHERE verify_code = ?').bind(code).first<{ token: string }>();
     if (row) await deleteSubscription(env, row.token);
@@ -179,6 +253,11 @@ async function handle(req: Request, env: Env): Promise<Response> {
     const body = (await req.json().catch(() => null)) as { email?: unknown } | null;
     const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
     if (!isEmail(email)) return json(req, env, { error: 'Please enter a valid email address.' }, 400);
+    // Per network and per address caps, plus an overall cap that protects the
+    // free email quota for everyone's daily reminders.
+    if (!(await allow(env, 'otp-ip', clientIp(req), 8))) return tooMany(req, env);
+    if (!(await allow(env, 'otp-email', email, 4))) return tooMany(req, env);
+    if (!(await allow(env, 'otp-all', 'all', 60))) return json(req, env, { error: 'Email codes are busy right now. Please try again later or sign in with Google.' }, 429);
     const recent = await env.DB.prepare(`SELECT 1 AS x FROM otps WHERE email = ? AND last_sent_at > datetime('now', ?)`)
       .bind(email, `-${OTP_RESEND_SECONDS} seconds`)
       .first();
@@ -200,6 +279,7 @@ async function handle(req: Request, env: Env): Promise<Response> {
     const body = (await req.json().catch(() => null)) as { email?: unknown; code?: unknown } | null;
     const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
     const code = typeof body?.code === 'string' ? body.code.replace(/\D/g, '') : '';
+    if (!(await allow(env, 'verify-ip', clientIp(req), 30))) return tooMany(req, env);
     const row = await env.DB.prepare(`SELECT code_hash, attempts, expires_at > datetime('now') AS live FROM otps WHERE email = ?`)
       .bind(email)
       .first<{ code_hash: string; attempts: number; live: number }>();
@@ -214,6 +294,7 @@ async function handle(req: Request, env: Env): Promise<Response> {
   }
 
   if (path === '/api/premium/interest' && req.method === 'POST') {
+    if (!(await allow(env, 'premium-ip', clientIp(req), 10))) return tooMany(req, env);
     const interest = sanitizeInterest(await req.json().catch(() => null));
     if (!interest) return json(req, env, { error: 'Please enter a valid email address.' }, 400);
     await env.DB.prepare(
@@ -311,6 +392,7 @@ export async function runDaily(env: Env, now = new Date(), base = 'https://examp
   // Keep the sent log and old codes small.
   await env.DB.prepare(`DELETE FROM sent WHERE sent_at < datetime('now', '-60 days')`).run();
   await env.DB.prepare(`DELETE FROM otps WHERE expires_at < datetime('now', '-1 day')`).run();
+  await env.DB.prepare(`DELETE FROM rate_limits WHERE expires_at < datetime('now')`).run();
   return { emails, alerts: alertCount };
 }
 

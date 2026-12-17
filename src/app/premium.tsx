@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
 
+import { LegalLinks } from '@/components/legal-links';
 import { Button, Card, Chip, Screen, T, type IconName } from '@/components/ui';
 import { t, type StringKey } from '@/i18n';
 import { emailCodeAvailable, joinPremiumWaitlist, type Rhythm } from '@/lib/email-code';
@@ -133,6 +134,7 @@ export default function PremiumScreen() {
               style={input}
             />
             {busy ? <ActivityIndicator color={theme.primary} /> : <Button label={t('premium.join')} icon="logo-whatsapp" onPress={join} />}
+            <LegalLinks acks={false} />
             {error ? (
               <T variant="small" style={{ color: theme.danger }}>
                 {error}

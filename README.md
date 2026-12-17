@@ -133,7 +133,7 @@ To run the Worker locally: `cd worker && npm install && npx wrangler d1 migratio
 
 ## Contributing
 
-Yaad Karo is open to everyone. You can:
+Yaad Karo is in its **early, first-version stage**, and contributions are very welcome. Phone apps (Android and iOS), desktop apps (Windows, macOS, Linux), family sharing and more languages are next on the [roadmap](CONTRIBUTING.md#roadmap-where-you-can-help-next). You can:
 
 - **Report a bug or suggest a feature** in [Issues](https://github.com/21f2001553/yaad-karo/issues)
 - **Translate** it to Hindi, Telugu or your language ([how](CONTRIBUTING.md#translations))
@@ -149,6 +149,13 @@ Read the [Contributing guide](CONTRIBUTING.md) to get set up in five minutes.
 Yaad Karo is free and ad-free. If it saves you a late fee, you can [offer a chai](https://21f2001553.github.io/yaad-karo/support) (₹99), a meal, or any amount by UPI at `tallamvisist@upi`.
 
 Say hello on [LinkedIn](https://www.linkedin.com/in/visist-tallam/).
+
+## Privacy, terms and security
+
+- [Privacy Policy](PRIVACY.md): your data stays on your device
+- [Terms of Use](TERMS.md)
+- [Security policy](SECURITY.md): how to report a vulnerability privately
+- [Acknowledgements](ACKNOWLEDGEMENTS.md)
 
 ## License
 

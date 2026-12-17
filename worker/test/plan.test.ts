@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { alertsForToday, digestHtml, digestSubject, generateOtp, hashOtp, isEmail, otpHtml, sanitizeInterest, sanitizeReminders, todayInIndia } from '../src/plan.ts';
+import { alertsForToday, clean, digestHtml, digestSubject, generateOtp, hashOtp, isEmail, otpHtml, sanitizeInterest, sanitizeReminders, todayInIndia } from '../src/plan.ts';
 
 const r = (id: string, due: string, days = [7, 1, 0]) => ({ id, title: id, person: 'Me', due_date: due, alert_days: days });
 
@@ -66,4 +66,13 @@ test('premium interest keeps only clean fields', () => {
     rhythm: 'weekly',
   });
   assert.deepEqual(sanitizeInterest({ email: 'me@x.com', phone: '12', rhythm: 'hourly' }), { email: 'me@x.com', phone: null, rhythm: null });
+});
+
+test('emails with markup are rejected and text is cleaned', () => {
+  assert.equal(isEmail('<b>x</b>@x.com'), false);
+  assert.equal(isEmail('a"b@x.com'), false);
+  assert.equal(isEmail('amma.k+bills@gmail.com'), true);
+  assert.equal(clean('Car\r\nBcc: x@y.com', 120), 'Car  Bcc: x@y.com');
+  const [r] = sanitizeReminders([{ id: 'a', title: 'T\u0000\nx', dueDate: '2026-12-20', alertDays: [0] }]);
+  assert.equal(r.title, 'T  x');
 });

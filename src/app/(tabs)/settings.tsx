@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Linking, View } from 'react-native';
 
 import { Avatar, GoogleButton } from '@/components/brand';
+import { LegalLinks } from '@/components/legal-links';
 import { DriveBackupCard, EmailAlertsCard } from '@/components/settings-cloud';
 import { Button, Card, Chip, Screen, Section, T, confirmAction, notify } from '@/components/ui';
 import { REPO_URL } from '@/config';
@@ -155,6 +156,7 @@ export default function SettingsScreen() {
           <Button label={t('settings.about.open')} variant="secondary" icon="information-circle" onPress={() => router.push('/about')} />
           <Button label={t('support.nav')} variant="secondary" icon="cafe" onPress={() => router.push('/support')} />
           <Button label="LinkedIn" variant="ghost" icon="logo-linkedin" onPress={() => Linking.openURL(LINKEDIN_URL)} />
+          <LegalLinks />
           <Button label={t('settings.about.source')} variant="ghost" icon="logo-github" onPress={() => Linking.openURL(REPO_URL)} />
         </Card>
       </Section>

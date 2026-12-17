@@ -10,6 +10,7 @@ import { t } from '@/i18n';
 import { useAccount } from '@/state/account-context';
 import { fonts, radius, space, useTheme } from '@/theme';
 import { Avatar, Wordmark } from './brand';
+import { LegalLinks } from './legal-links';
 import type { IconName } from './ui';
 
 const ICONS: Record<string, [IconName, IconName]> = {
@@ -96,6 +97,9 @@ export function Sidebar({ state, descriptors, emitter, navigateToTab }: BottomTa
           </>
         )}
       </Pressable>
+      <View style={{ paddingTop: space.sm }}>
+        <LegalLinks center={false} acks={false} />
+      </View>
     </SafeAreaView>
   );
 }

@@ -91,6 +91,11 @@ export const en = {
 
   'account.signedInEmail': 'Signed in with an email code',
 
+  'legal.privacy': 'Privacy Policy',
+  'legal.terms': 'Terms of Use',
+  'legal.acks': 'Acknowledgements',
+  'legal.agree': 'By continuing you agree to the Terms of Use and Privacy Policy.',
+  'legal.title': 'Legal',
   'support.nav': 'Offer a chai',
   'sidebar.contribute': 'Contribute',
   'support.title': 'Offer me a chai',
@@ -226,11 +231,12 @@ export const en = {
   'about.road3': 'Premium: WhatsApp reminders daily, every 3 days, weekly, monthly or quarterly, your choice',
   'about.road6': 'Family sharing: invite your spouse or parents by Gmail (verified with an email code) so everyone sees the same list',
   'about.road4': 'Scan a policy or bill to fill in the date',
+  'about.road7': 'Desktop apps for Windows, macOS and Linux',
   'about.made': 'Made with care in India 🇮🇳',
   'about.supportTitle': 'Support and connect',
   'about.supportBody': 'Yaad Karo is free for everyone. If it helps your family, offer a chai, star it on GitHub, or say hello on LinkedIn.',
   'about.contributeTitle': 'Contribute',
-  'about.contributeBody': 'Open to everyone: fix a bug, add a category, translate to your language, improve the design or suggest a feature. Start with the Contributing guide on GitHub.',
+  'about.contributeBody': 'Yaad Karo is in its early, first-version stage, and contributions are very welcome. Next up: Android and iOS apps, desktop apps, family sharing and more languages. Fix a bug, add a category, translate, improve the design or suggest a feature.',
   'about.contributeCta': 'Read the Contributing guide',
   'about.version': 'Version {v}',
 

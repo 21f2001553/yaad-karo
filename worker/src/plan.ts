@@ -120,9 +120,9 @@ export function sanitizeReminders(input: unknown): StoredReminder[] {
       ? r.alertDays.filter((n): n is number => Number.isInteger(n) && n >= 0 && n <= 365).slice(0, 10)
       : [];
     out.push({
-      id: r.id.slice(0, 64),
-      title: r.title.slice(0, 120),
-      person: typeof r.person === 'string' ? r.person.slice(0, 60) : 'Me',
+      id: clean(r.id, 64),
+      title: clean(r.title, 120),
+      person: typeof r.person === 'string' ? clean(r.person, 60) || 'Me' : 'Me',
       due_date: r.dueDate,
       alert_days: days,
     });
@@ -130,8 +130,13 @@ export function sanitizeReminders(input: unknown): StoredReminder[] {
   return out;
 }
 
+/** Drops control characters (no header or layout tricks in emails) and trims to a length. */
+export function clean(s: string, max: number): string {
+  return s.replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, ' ').trim().slice(0, max);
+}
+
 export function isEmail(s: unknown): s is string {
-  return typeof s === 'string' && s.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+  return typeof s === 'string' && s.length <= 254 && /^[^\s@<>"'`(),;:\\[\]]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(s);
 }
 
 /** A 6-digit code, uniformly random. */
