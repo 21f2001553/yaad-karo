@@ -26,3 +26,7 @@ export async function backupToDrive(_reminders: Reminder[], _family: FamilyMembe
 export async function restoreFromDrive(_silent = false): Promise<BackupFile | null> {
   throw new Error('Drive backup is available on the website for now.');
 }
+
+export async function deleteDriveBackup(): Promise<boolean> {
+  return false;
+}

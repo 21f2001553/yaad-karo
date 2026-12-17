@@ -82,3 +82,12 @@ export async function restoreFromDrive(silent = false): Promise<BackupFile | nul
   // Only well-formed entries are restored.
   return { ...data, reminders: validReminders(data.reminders), family: validMembers(data.family) };
 }
+
+/** Deletes the backup file from the person's Drive. Returns false if there was none. */
+export async function deleteDriveBackup(): Promise<boolean> {
+  const token = await getToken();
+  const file = await findFile(token);
+  if (!file) return false;
+  await drive(`/files/${file.id}`, token, { method: 'DELETE' });
+  return true;
+}

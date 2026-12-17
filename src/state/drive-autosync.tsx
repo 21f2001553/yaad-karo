@@ -136,3 +136,15 @@ export function DriveAutoBackup() {
 
   return null;
 }
+
+/** Forgets the Drive link on this browser, used when the account is deleted. */
+export async function forgetDrive() {
+  await AsyncStorage.multiRemove([LINKED_KEY, HASH_KEY, LAST_BACKUP_KEY]).catch(() => undefined);
+  set({ linked: null, last: null, status: 'idle' });
+}
+
+/** Turns automatic backup back on for this email without touching Drive, after a reset. */
+export async function relinkDrive(email: string) {
+  await AsyncStorage.setItem(LINKED_KEY, email).catch(() => undefined);
+  set({ linked: email });
+}

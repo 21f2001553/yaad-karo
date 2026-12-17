@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Linking, View } from 'react-native';
@@ -5,6 +6,7 @@ import { Linking, View } from 'react-native';
 import { Avatar, GoogleButton } from '@/components/brand';
 import { FULL_LOCALES } from '@/components/display-controls';
 import { LegalLinks } from '@/components/legal-links';
+import { ProfileEditor } from '@/components/profile-editor';
 import { DriveBackupCard, EmailAlertsCard } from '@/components/settings-cloud';
 import { Button, Card, Chip, Screen, Section, T, confirmAction, notify } from '@/components/ui';
 import { REPO_URL } from '@/config';
@@ -23,6 +25,10 @@ import { useFamily } from '@/state/family-context';
 import { useLocale } from '@/state/locale-context';
 import { setThemeMode, useScheme } from '@/state/theme-mode';
 import { useReminders } from '@/state/reminders-context';
+import { forgetDrive, relinkDrive, useDriveSync } from '@/state/drive-autosync';
+import { useFamilyShare } from '@/state/family-share';
+import { deleteDriveBackup, driveBackupAvailable } from '@/lib/drive-backup';
+import { loadEmailAlerts, unsubscribe } from '@/lib/email-alerts';
 import { useAddSamples } from '@/state/use-samples';
 import { space } from '@/theme';
 
@@ -33,8 +39,11 @@ export default function SettingsScreen() {
   const addSamples = useAddSamples();
   const { account, signOut } = useAccount();
   const family = useFamily();
+  const familyShare = useFamilyShare();
+  const driveSync = useDriveSync();
   const [permission, setPermission] = useState<PermissionState>('undetermined');
   const [scheduled, setScheduled] = useState(0);
+  const [editing, setEditing] = useState(false);
 
   const refresh = useCallback(() => {
     getPermission().then(setPermission);
@@ -48,6 +57,44 @@ export default function SettingsScreen() {
     setPermission(state);
     if (state === 'granted') setScheduled(await resync());
     else Linking.openSettings().catch(() => undefined);
+  };
+
+  /** Removes everything the account has, here and on our services, then signs out. */
+  const deleteAccount = async () => {
+    let driveLeft = false;
+    if (account?.provider === 'google' && driveBackupAvailable) {
+      try {
+        await deleteDriveBackup();
+      } catch {
+        driveLeft = true;
+      }
+    }
+    const alerts = await loadEmailAlerts().catch(() => null);
+    if (alerts) await unsubscribe(alerts);
+    if (familyShare.share) await familyShare.leave().catch(() => undefined);
+    await forgetDrive();
+    clearAll();
+    family.replaceAll([]);
+    await AsyncStorage.removeItem('yaadkaro:premium-waitlist').catch(() => undefined);
+    signOut(true);
+    notify(driveLeft ? t('account.deletedDriveLeft') : t('account.deleted'));
+    router.replace('/');
+  };
+
+  /** Back to a clean start: no reminders or family here or in Drive, English and light. Stays signed in. */
+  const resetApp = async () => {
+    if (driveSync.linked && driveBackupAvailable) await deleteDriveBackup().catch(() => undefined);
+    await forgetDrive();
+    if (account?.provider === 'google' && driveSync.linked) {
+      // Keep automatic backup on for what they add next.
+      await relinkDrive(account.email);
+    }
+    clearAll();
+    family.replaceAll([]);
+    setThemeMode('light');
+    change('en');
+    notify(t('settings.resetDone'));
+    router.replace('/');
   };
 
   const test = async () => {
@@ -64,7 +111,9 @@ export default function SettingsScreen() {
 
       <Section title={t('account.title')}>
         <Card style={{ gap: space.md }}>
-          {account ? (
+          {account && editing ? (
+            <ProfileEditor onDone={() => setEditing(false)} />
+          ) : account ? (
             <>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
                 <Avatar name={account.name} picture={account.picture} size={48} />
@@ -74,11 +123,18 @@ export default function SettingsScreen() {
                   <T variant="small">{account.provider === 'email' ? t('account.signedInEmail') : t('account.signedIn')}</T>
                 </View>
               </View>
+              <Button label={t('profile.edit')} variant="secondary" icon="create-outline" onPress={() => setEditing(true)} />
               <Button
                 label={t('account.signOut')}
                 variant="ghost"
                 icon="log-out-outline"
-                onPress={() => confirmAction(t('account.signOutConfirm'), t('account.signOut'), signOut, t('common.cancel'))}
+                onPress={() => confirmAction(t('account.signOutConfirm'), t('account.signOut'), () => signOut(), t('common.cancel'))}
+              />
+              <Button
+                label={t('account.delete')}
+                variant="danger"
+                icon="trash-outline"
+                onPress={() => confirmAction(t('account.deleteConfirm'), t('account.delete'), deleteAccount, t('common.cancel'))}
               />
             </>
           ) : (
@@ -142,6 +198,12 @@ export default function SettingsScreen() {
         <Card style={{ gap: space.md }}>
           <T variant="muted">{t('settings.data.private')}</T>
           <Button label={t('settings.data.sample')} variant="secondary" icon="flask" onPress={addSamples} />
+          <Button
+            label={t('settings.reset')}
+            variant="secondary"
+            icon="refresh"
+            onPress={() => confirmAction(t('settings.resetConfirm'), t('settings.reset'), resetApp, t('common.cancel'))}
+          />
           {reminders.length > 0 ? (
             <Button
               label={t('settings.data.clear')}

@@ -154,6 +154,22 @@ export const en = {
   'account.guest': 'You are using Yaad Karo without an account. Everything works; signing in adds Drive backup and fills in your email.',
   'account.signedIn': 'Signed in with Google',
   'account.signOut': 'Sign out',
+  'account.delete': 'Delete my account',
+  'profile.edit': 'Edit profile',
+  'profile.name': 'Your name',
+  'profile.photo': 'Change photo',
+  'profile.removePhoto': 'Remove photo',
+  'profile.emailNote': 'You sign in as {email}. To use another email, sign out and sign in with it.',
+  'profile.nameNeeded': 'Please type your name.',
+  'profile.saved': 'Profile saved.',
+  'settings.reset': 'Reset app',
+  'settings.resetConfirm':
+    'Start fresh? This deletes all reminders and family members on this device and in your Google Drive backup, and sets the language and theme back to English and light. You stay signed in. This cannot be undone.',
+  'settings.resetDone': 'The app is reset. Start fresh!',
+  'account.deleteConfirm':
+    'Delete your account? This removes your reminders and family list from this device, your Google Drive backup, your email alerts, and signs you out. Family members you shared a list with keep their own copy. This cannot be undone.',
+  'account.deleted': 'Your account and data are deleted.',
+  'account.deletedDriveLeft': 'Your account is deleted on this device, but the Google Drive backup could not be removed. You can remove it in Google Drive settings, under Manage apps.',
   'account.signOutConfirm': 'Sign out on this device? Your reminders stay here.',
   'account.signIn': 'Sign in with Google',
 
@@ -532,6 +548,7 @@ export const en = {
 
   'common.ok': 'OK',
   'common.cancel': 'Cancel',
+  'common.save': 'Save',
   'common.delete': 'Delete',
   'autopay.toggle': 'Auto-debit',
   'autopay.toggleBody': 'Paid automatically: EMI mandate, SIP, autopay or standing instruction',

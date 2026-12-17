@@ -15,6 +15,8 @@ export interface Account extends GoogleProfile {
   provider?: 'google' | 'email';
   /** When the person ticked "I agree to the Terms of Use and Privacy Policy" on the sign-in page. */
   agreedAt?: string;
+  /** Set once the person edits their name or photo, so signing in with Google again keeps their choice. */
+  edited?: boolean;
 }
 
 interface AccountApi {
@@ -25,8 +27,10 @@ interface AccountApi {
   signIn(): Promise<Account>;
   /** Signs in with an email that was just verified with a code. */
   signInWithEmail(name: string, email: string): Account;
-  signOut(): void;
+  signOut(forget?: boolean): void;
   skip(): void;
+  /** Changes the name or photo; a null picture removes the photo. */
+  updateProfile(patch: { name?: string; picture?: string | null }): void;
 }
 
 const Ctx = createContext<AccountApi | null>(null);
@@ -34,6 +38,8 @@ const Ctx = createContext<AccountApi | null>(null);
 interface Stored {
   account: Account | null;
   onboarded: boolean;
+  /** A name or photo the person chose, kept after sign-out so signing in again restores it. */
+  profile?: { email: string; name: string; picture?: string };
 }
 
 export function AccountProvider({ children }: { children: ReactNode }) {
@@ -45,7 +51,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       .then((raw) => {
         if (!raw) return;
         const data = JSON.parse(raw) as Stored;
-        setState({ account: data.account ?? null, onboarded: !!data.onboarded });
+        setState({ account: data.account ?? null, onboarded: !!data.onboarded, profile: data.profile });
         setLoginHint(data.account?.email);
       })
       .catch(() => undefined)
@@ -60,32 +66,54 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(async () => {
     const profile = await signInWithGoogle();
     const now = new Date().toISOString();
-    const account: Account = { ...profile, signedInAt: now, agreedAt: now, provider: 'google' };
+    let account: Account = { ...profile, signedInAt: now, agreedAt: now, provider: 'google' };
+    const before = state.account?.edited ? state.account : state.profile;
+    if (before && before.email === profile.email) account = { ...account, name: before.name, picture: before.picture, edited: true };
     save({ account, onboarded: true });
     return account;
-  }, [save]);
+  }, [save, state.account, state.profile]);
 
   const signInWithEmail = useCallback(
     (name: string, email: string) => {
       const now = new Date().toISOString();
-      const account: Account = { name: name.trim() || email.split('@')[0], email, signedInAt: now, agreedAt: now, provider: 'email' };
+      let account: Account = { name: name.trim() || email.split('@')[0], email, signedInAt: now, agreedAt: now, provider: 'email' };
+      const kept = state.profile;
+      if (kept && kept.email === email) account = { ...account, name: kept.name, picture: kept.picture, edited: true };
       setLoginHint(email);
       save({ account, onboarded: true });
       return account;
     },
-    [save],
+    [save, state.profile],
   );
 
-  const signOut = useCallback(() => {
-    signOutOfGoogle();
-    save({ account: null, onboarded: true });
-  }, [save]);
+  const updateProfile = useCallback(
+    (patch: { name?: string; picture?: string | null }) => {
+      const current = state.account;
+      if (!current) return;
+      const next: Account = { ...current, edited: true };
+      if (patch.name !== undefined && patch.name.trim()) next.name = patch.name.trim();
+      if (patch.picture !== undefined) next.picture = patch.picture ?? undefined;
+      save({ account: next, onboarded: true });
+    },
+    [save, state.account],
+  );
+
+  /** With forget, also drops the edited name and photo, used when the account is deleted. */
+  const signOut = useCallback(
+    (forget = false) => {
+      signOutOfGoogle();
+      const a = state.account;
+      const profile = !forget && a?.edited ? { email: a.email, name: a.name, picture: a.picture } : forget ? undefined : state.profile;
+      save({ account: null, onboarded: true, profile });
+    },
+    [save, state.account, state.profile],
+  );
 
   const skip = useCallback(() => save({ account: state.account, onboarded: true }), [save, state.account]);
 
   const api = useMemo<AccountApi>(
-    () => ({ ready, account: state.account, onboarded: state.onboarded, signIn, signInWithEmail, signOut, skip }),
-    [ready, state, signIn, signInWithEmail, signOut, skip],
+    () => ({ ready, account: state.account, onboarded: state.onboarded, signIn, signInWithEmail, signOut, skip, updateProfile }),
+    [ready, state, signIn, signInWithEmail, signOut, skip, updateProfile],
   );
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

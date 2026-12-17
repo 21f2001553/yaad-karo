@@ -40,7 +40,7 @@ export const PRIVACY: LegalDoc = {
     {
       title: 'Data that stays on your device',
       body: [
-        'Reminders (title, category, due date, repeat, alert days, person, and optional amount, provider, notes and the auto-debit bank label you type, such as "HDFC savings"), family members (name, relation, colour, and optional email and phone), and your profile if you sign in. Clearing the app data or your browser storage, or using Settings > Delete all reminders, removes it.',
+        'Reminders (title, category, due date, repeat, alert days, person, and optional amount, provider, notes and the auto-debit bank label you type, such as "HDFC savings"), family members (name, relation, colour, and optional email and phone), and your profile if you sign in. Clearing the app data or your browser storage, or using Settings > Delete all reminders, Reset app or Delete my account, removes it. A photo you choose for your profile is shrunk and kept on this device only.',
       ],
     },
     {
@@ -107,7 +107,7 @@ export const PRIVACY: LegalDoc = {
     {
       title: 'Your rights',
       body: [
-        'Under India\'s Digital Personal Data Protection Act, 2023 you can ask to see, correct or erase your data, withdraw consent at any time, nominate someone to act for you, and raise a grievance. Most of this you can do yourself in the app: turn off email alerts, sign out, or delete all data. For anything else, contact us.',
+        'Under India\'s Digital Personal Data Protection Act, 2023 you can ask to see, correct or erase your data, withdraw consent at any time, nominate someone to act for you, and raise a grievance. Most of this you can do yourself in the app, under Settings: edit your name and photo, turn off email alerts, reset the app, sign out, or use Delete my account, which removes your data on this device, your Google Drive backup and your email alerts at once. For anything else, contact us.',
       ],
     },
     {
