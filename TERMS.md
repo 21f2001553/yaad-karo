@@ -35,7 +35,7 @@ Joining the WhatsApp Premium waitlist does not commit you to buy anything. If Pr
 
 ## Third parties and trademarks
 
-Google, Gmail and Google Drive are trademarks of Google LLC. WhatsApp is a trademark of WhatsApp LLC. UPI is a trademark of NPCI. Netflix, Amazon Prime, JioHotstar and other names appear only as examples. Yaad Karo is not affiliated with, endorsed by or sponsored by any of them. Your use of their services is governed by their own terms.
+Google, Gmail and Google Drive are trademarks of Google LLC. WhatsApp is a trademark of WhatsApp LLC. UPI is a trademark of NPCI. Netflix, Amazon Prime, JioHotstar, bank names such as SBI, HDFC and ICICI, and temple, yatra or travel booking names such as Tirumala, Sabarimala, Char Dham and IRCTC appear only as examples. Yaad Karo only reminds you; it does not book darshan, tickets or travel, and it does not connect to any bank. Yaad Karo is not affiliated with, endorsed by or sponsored by any of them. Your use of their services is governed by their own terms.
 
 ## Liability
 
