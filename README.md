@@ -4,6 +4,7 @@
 
 - **Private by design:** your reminders stay on your device. No account, no server.
 - **Phone alerts with no server:** local notifications at 9:00 AM on the days you choose (30, 7, 1 days before, on the day), and a daily nudge for 3 days if you forget.
+- **Try it in your browser:** https://21f2001553.github.io/yaad-karo/
 - **One codebase:** Android, iOS and the web, built with [Expo](https://expo.dev) (React Native + TypeScript).
 
 <p>
@@ -48,6 +49,8 @@ npm run typecheck # TypeScript
 npm run lint      # ESLint
 npm run build:web # static website in dist/
 ```
+
+The website deploys to GitHub Pages on every push to `main` (`.github/workflows/pages.yml`). `vercel.json` is ready for Vercel too.
 
 ### Project layout
 
