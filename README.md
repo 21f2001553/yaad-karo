@@ -91,7 +91,7 @@ npm run lint      # ESLint
 npm run build:web # static website in dist/
 ```
 
-The website deploys to GitHub Pages on every push to `main` (`.github/workflows/pages.yml`). `vercel.json` is ready for Vercel too.
+The website deploys to GitHub Pages on every push to `main` (`.github/workflows/pages.yml`).
 
 ### Project layout
 
