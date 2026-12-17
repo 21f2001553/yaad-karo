@@ -11,7 +11,9 @@ import { ReminderCard } from '@/components/reminder-card';
 import { Chip, Screen, Section, T } from '@/components/ui';
 import { Welcome } from '@/components/welcome';
 import { t, type StringKey } from '@/i18n';
+import { autoDebitsByBank } from '@/lib/autopay';
 import { CATEGORIES } from '@/lib/categories';
+import { formatRupees } from '@/lib/format';
 import { sameName } from '@/lib/family';
 import { sortByDue, urgencyOf } from '@/lib/reminders';
 import type { CategoryId, Reminder, Urgency } from '@/lib/types';
@@ -57,6 +59,7 @@ export default function HomeScreen() {
   const people = members.filter((m) => reminders.some((r) => sameName(r.person, m.name)));
   const name = firstName(account);
   const { width } = useWindowDimensions();
+  const debits = autoDebitsByBank(reminders, today, 30);
 
   if (!ready) return <Screen>{null}</Screen>;
 
@@ -105,6 +108,29 @@ export default function HomeScreen() {
           <Stat label={t('home.stat.week')} value={count('week')} color={theme.urgency.week} icon="time" />
           <Stat label={t('home.stat.month')} value={count('month')} color={theme.urgency.month} icon="calendar" />
         </View>
+
+        {debits.length > 0 ? (
+          <Pressable
+            onPress={() => router.push('/calendar')}
+            accessibilityRole="link"
+            style={({ pressed }) => [styles.debits, { backgroundColor: theme.primarySoft, opacity: pressed ? 0.8 : 1 }]}>
+            <View style={[styles.debitsIcon, { backgroundColor: theme.surface }]}>
+              <Ionicons name="business" size={18} color={theme.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <T style={{ fontFamily: fonts.semibold, color: theme.text }}>
+                {t('autopay.section')} · {formatRupees(debits.reduce((s, g) => s + g.total, 0))}
+              </T>
+              <T variant="small" numberOfLines={1}>
+                {debits
+                  .filter((g) => g.bank)
+                  .map((g) => `${g.bank} ${formatRupees(g.total)}`)
+                  .join(' · ') || t('autopay.next30')}
+              </T>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={theme.primary} />
+          </Pressable>
+        ) : null}
 
         {people.length > 1 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.people}>
@@ -188,6 +214,8 @@ function Stat({ label, value, color, icon }: { label: string; value: number; col
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingTop: space.lg },
+  debits: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, marginTop: space.md },
+  debitsIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   signIn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1 },
   stats: { flexDirection: 'row', gap: space.sm, marginTop: space.xl },
   stat: { flex: 1, padding: space.md, borderRadius: radius.md, borderWidth: 1, gap: 2 },

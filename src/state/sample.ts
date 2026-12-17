@@ -17,6 +17,9 @@ export function sampleReminders(): ReminderDraft[] {
     { title: 'Rabies vaccine', category: 'pets', person: 'Bruno', dueDate: addDays(d, 25), repeat: { kind: 'years', every: 1 }, alertDays: [7, 1, 0] },
     { title: 'Laptop warranty', category: 'warranty', person: 'Me', dueDate: addMonths(d, 4), repeat: { kind: 'none' }, alertDays: [30, 7, 0], provider: 'Dell' },
     { title: 'Rent agreement', category: 'home', person: 'Home', dueDate: addMonths(d, 3), repeat: { kind: 'months', every: 11 }, alertDays: [30, 7, 0] },
+    { title: 'Home loan EMI', category: 'loans', person: 'Me', dueDate: addDays(d, 6), repeat: { kind: 'months', every: 1 }, alertDays: [5, 1, 0], amount: 32400, provider: 'HDFC Bank', autoPay: true, payFrom: 'HDFC savings' },
+    { title: 'Mutual fund SIP', category: 'loans', person: 'Me', dueDate: addDays(d, 11), repeat: { kind: 'months', every: 1 }, alertDays: [3, 1, 0], amount: 5000, autoPay: true, payFrom: 'HDFC savings' },
+    { title: 'Netflix', category: 'subscriptions', person: 'Everyone', dueDate: addDays(d, 14), repeat: { kind: 'months', every: 1 }, alertDays: [3, 1, 0], amount: 649, autoPay: true, payFrom: 'ICICI credit card' },
     { title: 'Full body check-up', category: 'checkups', person: 'Amma', dueDate: addDays(d, 18), repeat: { kind: 'years', every: 1 }, alertDays: [7, 1, 0] },
   ];
 }

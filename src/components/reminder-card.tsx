@@ -22,7 +22,8 @@ export function ReminderCard({
   const theme = useTheme();
   const urgency = urgencyOf(r, today);
   const color = theme.urgency[urgency];
-  const meta = [r.person, r.provider, r.amount ? formatRupees(r.amount) : null].filter(Boolean).join(' · ');
+  const autoTag = r.autoPay ? (r.payFrom ? t('autopay.tag', { bank: r.payFrom }) : t('autopay.tagNoBank')) : null;
+  const meta = [r.person, r.provider, r.amount ? formatRupees(r.amount) : null, autoTag].filter(Boolean).join(' · ');
 
   return (
     <Pressable

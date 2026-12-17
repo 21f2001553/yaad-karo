@@ -30,12 +30,14 @@ const STEPS: { title: StringKey; body: StringKey }[] = [
   { title: 'welcome.step3.title', body: 'welcome.step3.body' },
 ];
 
-/** The quick-add tiles, most asked-for first: insurance, passport and visa, warranties, darshan and tickets. */
+/** The quick-add tiles, most asked-for first: insurance, passport and visa, warranties, darshan, then health. */
 const QUICK: CategoryId[] = [
   'insurance',
   'travel',
   'warranty',
   'bookings',
+  'medicines',
+  'checkups',
   'vehicle',
   'recharges',
   'subscriptions',
@@ -44,8 +46,6 @@ const QUICK: CategoryId[] = [
   'education',
   'kitchen',
   'occasions',
-  'medicines',
-  'checkups',
   'custom',
 ];
 

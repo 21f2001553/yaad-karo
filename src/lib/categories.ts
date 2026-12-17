@@ -14,6 +14,8 @@ export interface CategoryDef {
   /** Sensible defaults so adding an item takes about ten seconds. */
   repeat: RepeatRule;
   alertDays: number[];
+  /** Usually paid by auto-debit (EMIs, SIPs, OTT autopay), so the form starts with Auto-debit on. */
+  autoPay?: boolean;
   /** Tap-to-fill title ideas, Indian household first. */
   examples: string[];
 }
@@ -57,6 +59,24 @@ export const CATEGORIES: CategoryDef[] = [
     examples: ['Tirumala darshan booking', 'Sabarimala virtual queue', 'Char Dham yatra registration', 'Train ticket booking', 'Flight web check-in', 'Concert or match tickets'],
   },
   {
+    id: 'medicines',
+    label: 'category.medicines',
+    icon: 'medkit',
+    color: '#DC2626',
+    repeat: { kind: 'days', every: 30 },
+    alertDays: [3, 1, 0],
+    examples: ['BP tablets refill', 'Diabetes medicine refill', 'Thyroid tablets', 'Vitamin D', 'Inhaler refill'],
+  },
+  {
+    id: 'checkups',
+    label: 'category.checkups',
+    icon: 'pulse',
+    color: '#E11D48',
+    repeat: { kind: 'years', every: 1 },
+    alertDays: [7, 1, 0],
+    examples: ['Annual health check-up', 'Blood test (sugar, thyroid)', 'Full body check-up', 'Dental check-up', 'Eye test', 'Doctor follow-up', 'Child vaccination'],
+  },
+  {
     id: 'vehicle',
     label: 'category.vehicle',
     icon: 'car-sport',
@@ -81,6 +101,7 @@ export const CATEGORIES: CategoryDef[] = [
     color: '#9333EA',
     repeat: { kind: 'months', every: 1 },
     alertDays: [3, 1, 0],
+    autoPay: true,
     examples: ['Netflix', 'Amazon Prime', 'JioHotstar', 'Spotify', 'YouTube Premium', 'Google One storage', 'Gym membership'],
   },
   {
@@ -90,7 +111,8 @@ export const CATEGORIES: CategoryDef[] = [
     color: '#0D9488',
     repeat: { kind: 'months', every: 1 },
     alertDays: [5, 1, 0],
-    examples: ['Home loan EMI', 'Car loan EMI', 'Personal loan EMI', 'Education loan EMI', 'Gold loan renewal', 'Phone EMI'],
+    autoPay: true,
+    examples: ['Home loan EMI', 'Car loan EMI', 'Mutual fund SIP', 'Personal loan EMI', 'RD instalment', 'Phone EMI', 'Gold loan renewal'],
   },
   {
     id: 'documents',
@@ -145,24 +167,6 @@ export const CATEGORIES: CategoryDef[] = [
     repeat: { kind: 'years', every: 1 },
     alertDays: [7, 1, 0],
     examples: ['Amma birthday', 'Wedding anniversary', 'Nanna birthday', 'Kid birthday', 'Death anniversary (shraddh)'],
-  },
-  {
-    id: 'medicines',
-    label: 'category.medicines',
-    icon: 'medkit',
-    color: '#DC2626',
-    repeat: { kind: 'days', every: 30 },
-    alertDays: [3, 1, 0],
-    examples: ['BP tablets refill', 'Diabetes medicine refill', 'Thyroid tablets', 'Vitamin D', 'Inhaler refill'],
-  },
-  {
-    id: 'checkups',
-    label: 'category.checkups',
-    icon: 'pulse',
-    color: '#E11D48',
-    repeat: { kind: 'years', every: 1 },
-    alertDays: [7, 1, 0],
-    examples: ['Full body check-up', 'Dental check-up', 'Eye test', 'Doctor follow-up', 'Child vaccination'],
   },
   {
     id: 'groceries',

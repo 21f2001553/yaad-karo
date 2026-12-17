@@ -8,7 +8,7 @@ Yaad Karo is free to use. The source code is available under the MIT License, wh
 
 ## Reminders are a helping hand
 
-Yaad Karo helps you remember dates, but you remain responsible for your own renewals, payments and deadlines. Always check the exact dates and amounts with your insurer, bank, school, government office or other provider.
+Yaad Karo helps you remember dates, but you remain responsible for your own renewals, payments and deadlines. Always check the exact dates and amounts with your insurer, bank, school, government office or other provider. The auto-debit list is only a reminder from what you typed; it is not connected to any bank and cannot see your balance.
 
 Alerts can be delayed or missed: phones can block notifications, browsers cannot alert when closed, and emails can land in spam. We are not liable for any fine, penalty, late fee, lapsed policy, missed payment or other loss that comes from a missed or wrong reminder.
 
@@ -35,7 +35,7 @@ Joining the WhatsApp Premium waitlist does not commit you to buy anything. If Pr
 
 ## Third parties and trademarks
 
-Google, Gmail and Google Drive are trademarks of Google LLC. WhatsApp is a trademark of WhatsApp LLC. UPI is a trademark of NPCI. Netflix, Amazon Prime, JioHotstar and other names appear only as examples. Yaad Karo is not affiliated with, endorsed by or sponsored by any of them. Your use of their services is governed by their own terms.
+Google, Gmail and Google Drive are trademarks of Google LLC. WhatsApp is a trademark of WhatsApp LLC. UPI is a trademark of NPCI. Netflix, Amazon Prime, JioHotstar, bank names such as SBI, HDFC and ICICI, and temple, yatra or travel booking names such as Tirumala, Sabarimala, Char Dham and IRCTC appear only as examples. Yaad Karo only reminds you; it does not book darshan, tickets or travel, and it does not connect to any bank. Yaad Karo is not affiliated with, endorsed by or sponsored by any of them. Your use of their services is governed by their own terms.
 
 ## Liability
 

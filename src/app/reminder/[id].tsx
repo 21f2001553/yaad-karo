@@ -49,6 +49,7 @@ export default function ReminderDetailScreen() {
     [t('form.alerts'), [...r.alertDays].sort((a, b) => b - a).map(alertLabel).join(', ') || undefined],
     [t('detail.amount'), r.amount ? formatRupees(r.amount) : undefined],
     [t('detail.provider'), r.provider],
+    [t('autopay.from'), r.autoPay ? r.payFrom || t('autopay.noBank') : undefined],
     [t('detail.notes'), r.notes],
     [t('detail.lastRenewed'), r.lastRenewedAt ? formatDay(toDayString(new Date(r.lastRenewedAt))) : undefined],
   ];

@@ -24,7 +24,7 @@ export function FeedbackHost() {
             accessibilityRole="alert"
             accessibilityLiveRegion="polite"
             style={[styles.toast, { backgroundColor: theme.text }]}>
-            <Ionicons name="checkmark-circle" size={20} color={theme.primary === '#0F766E' ? '#5EEAD4' : '#0F766E'} />
+            <Ionicons name="information-circle" size={20} color={theme.primary === '#0F766E' ? '#5EEAD4' : '#0F766E'} />
             <T style={{ flex: 1, color: theme.background, fontSize: 15, lineHeight: 21 }}>{toast.message}</T>
           </Pressable>
         ))}

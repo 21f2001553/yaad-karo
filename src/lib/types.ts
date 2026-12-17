@@ -50,6 +50,10 @@ export interface Reminder {
   amount?: number;
   provider?: string;
   notes?: string;
+  /** Paid automatically: EMI mandate, SIP, autopay or standing instruction. */
+  autoPay?: boolean;
+  /** Which bank account or card it is debited from, e.g. "HDFC savings" or "SBI ••1234". Never a full number. */
+  payFrom?: string;
   status: ReminderStatus;
   createdAt: string;
   updatedAt: string;
