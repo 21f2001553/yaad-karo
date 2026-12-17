@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://21f2001553.github.io/yaad-karo/"><b>Try it live</b></a> ·
+  <a href="https://visist.github.io/yaad-karo/"><b>Try it live</b></a> ·
   <a href="#features">Features</a> ·
   <a href="#privacy">Privacy</a> ·
   <a href="#contributing">Contribute</a> ·
@@ -70,7 +70,7 @@ Insurance premiums, driving licence, PUC, FASTag, mobile recharges, credit card 
 You need [Node.js](https://nodejs.org) 20 or newer on a laptop, and the **Expo Go** app on your phone ([Android](https://play.google.com/store/apps/details?id=host.exp.exponent), [iPhone](https://apps.apple.com/app/expo-go/id982107779)).
 
 ```bash
-git clone https://github.com/21f2001553/yaad-karo.git
+git clone https://github.com/visist/yaad-karo.git
 cd yaad-karo
 npm install
 npx expo start
@@ -139,7 +139,7 @@ To run the Worker locally: `cd worker && npm install && npx wrangler d1 migratio
 
 Yaad Karo is in its **early, first-version stage**, and contributions are very welcome. Phone apps (Android and iOS), desktop apps (Windows, macOS, Linux) and smart scan are next on the [roadmap](CONTRIBUTING.md#roadmap-where-you-can-help-next). You can:
 
-- **Report a bug or suggest a feature** in [Issues](https://github.com/21f2001553/yaad-karo/issues)
+- **Report a bug or suggest a feature** in [Issues](https://github.com/visist/yaad-karo/issues)
 - **Translate** it to Marathi, Bengali, Gujarati or your language, finish the longer pages in Kannada, Tamil, Malayalam and the rest, or polish the Hindi and Telugu ([how](CONTRIBUTING.md#translations))
 - **Suggest categories** and renewal rules for Indian paperwork
 - **Improve the design** or accessibility
@@ -150,7 +150,7 @@ Read the [Contributing guide](CONTRIBUTING.md) to get set up in five minutes.
 
 ## Support and connect
 
-Yaad Karo is free and ad-free. If it saves you a late fee, you can [offer a chai](https://21f2001553.github.io/yaad-karo/support) (₹99), a meal, or any amount by UPI at `tallamvisist@upi`.
+Yaad Karo is free and ad-free. If it saves you a late fee, you can [offer a chai](https://visist.github.io/yaad-karo/support) (₹99), a meal, or any amount by UPI at `tallamvisist@upi`.
 
 Say hello on [LinkedIn](https://www.linkedin.com/in/visist-tallam/).
 

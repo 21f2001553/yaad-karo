@@ -34,8 +34,8 @@ test('invite links round-trip and reject junk', () => {
   const inv = newInvite();
   assert.equal(inv.id.length, 22);
   assert.equal(inv.secret.length, 43);
-  const link = inviteLink('https://21f2001553.github.io/yaad-karo/', inv);
-  assert.ok(link.startsWith('https://21f2001553.github.io/yaad-karo/join#'));
+  const link = inviteLink('https://visist.github.io/yaad-karo/', inv);
+  assert.ok(link.startsWith('https://visist.github.io/yaad-karo/join#'));
   assert.deepEqual(parseInvite(link), inv);
   assert.deepEqual(parseInvite(`${inv.id}.${inv.secret}`), inv);
   assert.equal(parseInvite('https://example.com/join#abc.def'), null);

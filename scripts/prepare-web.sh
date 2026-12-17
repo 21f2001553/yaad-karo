@@ -8,7 +8,7 @@ if [ -n "$BASE" ]; then
 fi
 # Social preview links point at the host this copy is deployed to.
 if [ -n "${SITE_URL:-}" ]; then
-  sed -i "s#https://21f2001553.github.io/yaad-karo/#$SITE_URL#g" dist/index.html
+  sed -i "s#https://visist.github.io/yaad-karo/#$SITE_URL#g" dist/index.html
 fi
 # Single-page app: serve the app for every unknown path. Cloudflare Pages does
 # this itself when there is no 404.html, so SPA_FALLBACK=0 skips the copy.

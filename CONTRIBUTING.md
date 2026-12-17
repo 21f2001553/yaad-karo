@@ -19,13 +19,13 @@ Yaad Karo is in its **early, first-version stage**: a working website with phone
 | **Integrations** | Home-screen widgets, a live calendar subscription feed |
 | **Accessibility** | Screen-reader polish, larger text, high-contrast mode |
 
-Have another idea? [Open an issue](https://github.com/21f2001553/yaad-karo/issues/new?labels=idea). We read every one.
+Have another idea? [Open an issue](https://github.com/visist/yaad-karo/issues/new?labels=idea). We read every one.
 
 ## Ways to help
 
 | You like... | You can... |
 | --- | --- |
-| Using the app | [Report a bug](https://github.com/21f2001553/yaad-karo/issues/new?labels=bug) or [suggest a feature](https://github.com/21f2001553/yaad-karo/issues/new?labels=idea) |
+| Using the app | [Report a bug](https://github.com/visist/yaad-karo/issues/new?labels=bug) or [suggest a feature](https://github.com/visist/yaad-karo/issues/new?labels=idea) |
 | Languages | Translate the app to Marathi, Bengali, Gujarati or your language, finish the longer pages in the partial languages, or improve any wording ([how](#translations)) |
 | Indian paperwork | Suggest categories and defaults: renewal cycles, documents, government deadlines |
 | Design | Improve screens, icons, illustrations or accessibility |
@@ -38,7 +38,7 @@ Have another idea? [Open an issue](https://github.com/21f2001553/yaad-karo/issue
 You need Node.js 20 or newer.
 
 ```bash
-git clone https://github.com/21f2001553/yaad-karo.git
+git clone https://github.com/visist/yaad-karo.git
 cd yaad-karo
 npm install
 npm run web        # opens the app in your browser
@@ -85,4 +85,4 @@ Be kind and patient. Everyone here is volunteering their time. Harassment or dis
 
 ## Say hello
 
-Connect with the maker on [LinkedIn](https://www.linkedin.com/in/visist-tallam/). If Yaad Karo helps your family, you can also [offer a chai](https://21f2001553.github.io/yaad-karo/support).
+Connect with the maker on [LinkedIn](https://www.linkedin.com/in/visist-tallam/). If Yaad Karo helps your family, you can also [offer a chai](https://visist.github.io/yaad-karo/support).
