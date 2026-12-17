@@ -23,6 +23,7 @@ export type CategoryId =
   | 'education'
   | 'taxes'
   | 'kitchen'
+  | 'occasions'
   | 'custom';
 
 export type RepeatRule =

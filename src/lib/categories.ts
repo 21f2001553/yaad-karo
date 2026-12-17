@@ -119,6 +119,15 @@ export const CATEGORIES: CategoryDef[] = [
     examples: ['Gas cylinder booking', 'Water can', 'RO filter change', 'Chimney cleaning', 'Gas pipe safety check'],
   },
   {
+    id: 'occasions',
+    label: 'category.occasions',
+    icon: 'gift',
+    color: '#E11D48',
+    repeat: { kind: 'years', every: 1 },
+    alertDays: [7, 1, 0],
+    examples: ['Amma birthday', 'Wedding anniversary', 'Nanna birthday', 'Kid birthday', 'Death anniversary (shraddh)'],
+  },
+  {
     id: 'medicines',
     label: 'category.medicines',
     icon: 'medkit',

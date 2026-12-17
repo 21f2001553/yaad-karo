@@ -3,6 +3,7 @@ import { Linking, StyleSheet, View } from 'react-native';
 
 import { Button, Card, CategoryIcon, Screen, Section, T, confirmAction, notify } from '@/components/ui';
 import { t } from '@/i18n';
+import { googleCalendarUrl } from '@/lib/calendar-export';
 import { getCategory } from '@/lib/categories';
 import { formatDay, toDayString } from '@/lib/dates';
 import { alertLabel, dueLabel, formatRupees, repeatLabel } from '@/lib/format';
@@ -86,6 +87,14 @@ export default function ReminderDetailScreen() {
           />
           <Button label="WhatsApp" icon="logo-whatsapp" variant="secondary" style={{ flex: 1 }} onPress={share} />
         </View>
+        {r.status === 'active' ? (
+          <Button
+            label={t('cal.addOne')}
+            icon="calendar"
+            variant="secondary"
+            onPress={() => Linking.openURL(googleCalendarUrl(r)).catch(() => undefined)}
+          />
+        ) : null}
       </View>
 
       <Section title={t('detail.details')}>

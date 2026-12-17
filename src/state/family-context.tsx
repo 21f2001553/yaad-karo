@@ -83,7 +83,7 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     setMembers((prev) =>
       prev.map((m) => {
         if (m.id !== id) return m;
-        const next = { ...m, ...patch, name: (patch.name ?? m.name).trim() };
+        const next = { ...m, ...patch, name: (patch.name ?? m.name).trim(), updatedAt: new Date().toISOString() };
         // A new email address needs verifying again.
         if (patch.email !== undefined && patch.email?.toLowerCase() !== m.email?.toLowerCase() && patch.emailVerified === undefined) next.emailVerified = false;
         return next;

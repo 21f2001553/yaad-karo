@@ -15,6 +15,9 @@
  *   POST   /api/otp/send           { email }            -> emails a 6-digit code
  *   POST   /api/otp/verify         { email, code }      -> { verified: true }
  *   POST   /api/premium/interest   { email, phone?, rhythm? }  WhatsApp Premium waitlist
+ *   GET    /api/family/:id         Bearer family key    -> { version, data }  (data is encrypted)
+ *   PUT    /api/family/:id         Bearer family key, { version, data }  create or update
+ *   DELETE /api/family/:id         Bearer family key
  */
 import {
   alertsForToday,
@@ -191,6 +194,9 @@ async function handle(req: Request, env: Env): Promise<Response> {
     return json(req, env, { error: 'Request too large.' }, 413);
   }
 
+  const family = path.match(/^\/api\/family\/([A-Za-z0-9_-]{22})$/);
+  if (family) return familySpace(req, env, family[1]);
+
   if (path === '/api/subscribe' && req.method === 'POST') {
     const body = (await req.json().catch(() => null)) as { email?: unknown } | null;
     const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
@@ -342,6 +348,75 @@ async function handle(req: Request, env: Env): Promise<Response> {
   return json(req, env, { error: 'Not found' }, 404);
 }
 
+const FAMILY_MAX_CHARS = 200_000;
+
+async function fullHash(s: string): Promise<string> {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** Constant-time compare for two hex strings of equal length. */
+function sameHex(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+/**
+ * A family's shared list. The app encrypts it before upload, so all this
+ * does is store an opaque blob, check the family key and stop two phones
+ * overwriting each other (optimistic versioning: a stale write gets 409
+ * with the latest copy, the app merges and tries again).
+ */
+async function familySpace(req: Request, env: Env, id: string): Promise<Response> {
+  if (!(await allow(env, 'fam-ip', clientIp(req), 1200))) return tooMany(req, env);
+  const key = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
+  if (!/^[A-Za-z0-9_-]{43}$/.test(key)) return json(req, env, { error: 'Missing family key.' }, 401);
+  const keyHash = await fullHash(`family|${id}|${key}`);
+  const row = await env.DB.prepare('SELECT key_hash, version, data, updated_at FROM family_spaces WHERE id = ?')
+    .bind(id)
+    .first<{ key_hash: string; version: number; data: string; updated_at: string }>();
+  if (row && !sameHex(row.key_hash, keyHash)) return json(req, env, { error: 'This invite is not valid.' }, 403);
+
+  if (req.method === 'GET') {
+    if (!row) return json(req, env, { error: 'This family list was deleted.' }, 404);
+    return json(req, env, { version: row.version, data: row.data, updatedAt: row.updated_at });
+  }
+
+  if (req.method === 'PUT') {
+    const body = (await req.json().catch(() => null)) as { version?: unknown; data?: unknown } | null;
+    const version = typeof body?.version === 'number' && Number.isInteger(body.version) ? body.version : -1;
+    const data = typeof body?.data === 'string' ? body.data : '';
+    if (version < 0 || !data || data.length > FAMILY_MAX_CHARS || !/^[A-Za-z0-9+/=.]+$/.test(data)) {
+      return json(req, env, { error: 'Invalid family data.' }, 400);
+    }
+    if (!row) {
+      if (version !== 0) return json(req, env, { error: 'This family list was deleted.' }, 404);
+      if (!(await allow(env, 'fam-new', clientIp(req), 10))) return tooMany(req, env);
+      await env.DB.prepare(`INSERT INTO family_spaces (id, key_hash, version, data, updated_at) VALUES (?, ?, 1, ?, datetime('now'))`)
+        .bind(id, keyHash, data)
+        .run();
+      return json(req, env, { version: 1 });
+    }
+    if (version !== row.version) return json(req, env, { error: 'Changed elsewhere.', version: row.version, data: row.data }, 409);
+    const res = await env.DB.prepare(
+      `UPDATE family_spaces SET version = version + 1, data = ?, updated_at = datetime('now') WHERE id = ? AND version = ?`,
+    )
+      .bind(data, id, version)
+      .run();
+    if (!res.meta.changes) return json(req, env, { error: 'Changed elsewhere. Please try again.' }, 409);
+    return json(req, env, { version: version + 1 });
+  }
+
+  if (req.method === 'DELETE') {
+    await env.DB.prepare('DELETE FROM family_spaces WHERE id = ?').bind(id).run();
+    return json(req, env, { ok: true });
+  }
+
+  return json(req, env, { error: 'Not found' }, 404);
+}
+
 async function deleteSubscription(env: Env, token: string) {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM reminders WHERE token = ?').bind(token),
@@ -393,6 +468,8 @@ export async function runDaily(env: Env, now = new Date(), base = 'https://examp
   await env.DB.prepare(`DELETE FROM sent WHERE sent_at < datetime('now', '-60 days')`).run();
   await env.DB.prepare(`DELETE FROM otps WHERE expires_at < datetime('now', '-1 day')`).run();
   await env.DB.prepare(`DELETE FROM rate_limits WHERE expires_at < datetime('now')`).run();
+  // Family lists nobody has opened for over a year.
+  await env.DB.prepare(`DELETE FROM family_spaces WHERE updated_at < datetime('now', '-400 days')`).run();
   return { emails, alerts: alertCount };
 }
 

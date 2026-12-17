@@ -19,6 +19,16 @@ If you turn on email alerts we store your email address and, for active reminder
 
 Turning email alerts off, in the app or with the link in any email, deletes your address and these reminder copies straight away.
 
+## Shared family list (optional)
+
+If you start or join a shared family list, your reminders and family members are encrypted on your device (AES-256-GCM) before they are uploaded. The key is part of the invite link after the # sign, which browsers never send to us, so we store only encrypted data that we cannot read, plus a one-way hash used to check access.
+
+Anyone you give the invite link to can read and change the list, so share it only with family. Leaving keeps your own copy on your device. "Delete for everyone" removes the shared copy from our service immediately, and lists nobody has opened for over a year are deleted automatically.
+
+## Calendar export (optional)
+
+Downloading a calendar file creates it on your device; nothing is sent to us. "Add to Google Calendar" opens Google Calendar with that one reminder filled in, and it is saved only if you press Save there, under Google's own privacy terms.
+
 ## Email verification codes (optional)
 
 When you sign in with an email code, or verify a family member's email, we store the email address and a one-way hash of the 6-digit code. The code expires in 10 minutes and the record is deleted when it is used, or within two days after it expires.
@@ -45,7 +55,7 @@ Connections use HTTPS. Codes are stored hashed. To stop the email features being
 
 We use a few providers to run the optional features, each under its own privacy terms:
 
-- Cloudflare (email-alerts service and database, and website hosting)
+- Cloudflare (email-alerts service, encrypted family lists, database and website hosting)
 - Brevo (sending emails)
 - GitHub Pages (website hosting)
 - Google (sign-in and Drive backup, only if you use them)

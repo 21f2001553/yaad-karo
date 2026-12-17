@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { FamilyShareCard } from '@/components/family-share-card';
 import { MemberCard, MemberForm } from '@/components/family-ui';
 import { Button, Card, Chip, Screen, Section, T, notify } from '@/components/ui';
 import { t } from '@/i18n';
@@ -21,6 +22,10 @@ export default function FamilyScreen() {
       <View style={{ paddingTop: space.lg, gap: 4 }}>
         <T variant="title">{t('family.title')}</T>
         <T variant="muted">{t('family.subtitle')}</T>
+      </View>
+
+      <View style={{ marginTop: space.lg }}>
+        <FamilyShareCard />
       </View>
 
       <Section title={`${t('family.title')} · ${members.length}`}>
