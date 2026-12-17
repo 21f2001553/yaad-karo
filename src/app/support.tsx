@@ -104,6 +104,12 @@ export default function SupportScreen() {
             <T variant="small" style={{ textAlign: 'center' }}>
               {t('support.scan')}
             </T>
+            <View style={[styles.qrNote, { backgroundColor: theme.accent + '18', borderColor: theme.accent + '55' }]}>
+              <Ionicons name="information-circle" size={18} color={theme.accent} />
+              <T variant="small" style={{ flex: 1, color: theme.text }}>
+                {t('support.qrError', { id: UPI_ID })}
+              </T>
+            </View>
           </View>
         ) : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, flexWrap: 'wrap' }}>
@@ -148,6 +154,7 @@ export default function SupportScreen() {
 }
 
 const styles = StyleSheet.create({
+  qrNote: { flexDirection: 'row', gap: space.sm, alignItems: 'flex-start', padding: space.md, borderRadius: radius.md, borderWidth: 1, maxWidth: 520 },
   hero: { marginTop: space.lg, padding: space.xl, borderRadius: radius.lg, borderWidth: 1, gap: space.md },
   cup: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   options: { gap: space.sm, marginTop: space.lg },
