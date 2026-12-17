@@ -7,7 +7,7 @@
 import { LINKEDIN_URL } from '../lib/support.ts';
 
 export const LEGAL_UPDATED = '17 December 2026';
-const ISSUES = 'https://github.com/21f2001553/yaad-karo/issues';
+const ISSUES = 'https://github.com/visist/yaad-karo/issues';
 
 export interface LegalSection {
   title: string;
