@@ -1,0 +1,104 @@
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Linking, View } from 'react-native';
+
+import { Button, Card, Chip, Screen, Section, T, confirmAction, notify } from '@/components/ui';
+import { t } from '@/i18n';
+import {
+  getPermission,
+  notificationsSupported,
+  requestPermission,
+  scheduledCount,
+  sendTestNotification,
+  type PermissionState,
+} from '@/lib/notifications';
+import { useReminders } from '@/state/reminders-context';
+import { space } from '@/theme';
+
+const REPO_URL = 'https://github.com/21f2001553/yaad-karo';
+
+export default function SettingsScreen() {
+  const { addSamples, clearAll, resync, reminders } = useReminders();
+  const [permission, setPermission] = useState<PermissionState>('undetermined');
+  const [scheduled, setScheduled] = useState(0);
+
+  const refresh = useCallback(() => {
+    getPermission().then(setPermission);
+    scheduledCount().then(setScheduled);
+  }, []);
+
+  useFocusEffect(refresh);
+
+  const enable = async () => {
+    const state = await requestPermission();
+    setPermission(state);
+    if (state === 'granted') setScheduled(await resync());
+    else Linking.openSettings().catch(() => undefined);
+  };
+
+  const test = async () => {
+    const ok = await sendTestNotification();
+    if (ok) notify(t('settings.notifications.testSent'));
+    refresh();
+  };
+
+  return (
+    <Screen>
+      <View style={{ paddingTop: space.lg }}>
+        <T variant="title">{t('tab.settings')}</T>
+      </View>
+
+      <Section title={t('settings.notifications')}>
+        <Card style={{ gap: space.md }}>
+          {notificationsSupported ? (
+            <>
+              <T>{permission === 'granted' ? t('settings.notifications.on') : t('settings.notifications.off')}</T>
+              {permission === 'granted' ? (
+                <T variant="small">{t('settings.notifications.scheduled', { n: scheduled })}</T>
+              ) : (
+                <Button label={t('settings.notifications.enable')} icon="notifications" onPress={enable} />
+              )}
+              <Button label={t('settings.notifications.test')} variant="secondary" icon="paper-plane" onPress={test} />
+              <T variant="small">{t('settings.battery')}</T>
+            </>
+          ) : (
+            <T variant="muted">{t('settings.notifications.web')}</T>
+          )}
+        </Card>
+      </Section>
+
+      <Section title={t('settings.language')}>
+        <Card style={{ gap: space.md }}>
+          <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+            <Chip label="English" selected />
+            <Chip label="हिन्दी" disabled />
+            <Chip label="తెలుగు" disabled />
+          </View>
+          <T variant="small">{t('settings.language.soon')}</T>
+        </Card>
+      </Section>
+
+      <Section title={t('settings.data')}>
+        <Card style={{ gap: space.md }}>
+          <T variant="muted">{t('settings.data.private')}</T>
+          <Button label={t('settings.data.sample')} variant="secondary" icon="flask" onPress={addSamples} />
+          {reminders.length > 0 ? (
+            <Button
+              label={t('settings.data.clear')}
+              variant="danger"
+              icon="trash"
+              onPress={() => confirmAction(t('settings.data.clearConfirm'), t('common.delete'), clearAll, t('common.cancel'))}
+            />
+          ) : null}
+        </Card>
+      </Section>
+
+      <Section title={t('settings.about')}>
+        <Card style={{ gap: space.md }}>
+          <T variant="muted">{t('settings.about.body')}</T>
+          <Button label={t('settings.about.source')} variant="ghost" icon="logo-github" onPress={() => Linking.openURL(REPO_URL)} />
+        </Card>
+      </Section>
+    </Screen>
+  );
+}
