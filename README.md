@@ -11,7 +11,8 @@
   <a href="https://21f2001553.github.io/yaad-karo/"><b>Try it live</b></a> ·
   <a href="#features">Features</a> ·
   <a href="#privacy">Privacy</a> ·
-  <a href="#contributing">Contribute</a>
+  <a href="#contributing">Contribute</a> ·
+  <a href="#support-and-connect">Offer a chai</a>
   <br/><br/>
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0F766E" />
   <img alt="Expo" src="https://img.shields.io/badge/Expo-58-F97316" />
@@ -33,12 +34,13 @@ Insurance premiums, driving licence, PUC, FASTag, mobile recharges, credit card 
 
 | | |
 | --- | --- |
-| **Made for Indian homes** | 12 categories with smart defaults: PUC every 6 months, recharge every 28 days, rent agreement every 11 months, LIC yearly and more |
+| **Made for Indian homes** | 17 categories with smart defaults: insurance, vehicle, licences, cards, recharges and bills, OTT and subscriptions, loans and EMIs, school and college fees, taxes, kitchen and gas, warranties, medicines, check-ups, groceries, pets, home and custom. PUC every 6 months, recharge every 28 days, EMI monthly, gas cylinder every 45 days, ITR yearly |
 | **Any rhythm** | Once, daily, every 3 days, weekly, every 2 weeks, monthly, quarterly, every 6 months, yearly. Tap **Renewed** and it rolls to the next date |
 | **Reminders that nudge** | Phone alerts at 9:00 AM on the days you pick (30, 7, 1 days before, on the day) and a daily nudge when overdue |
 | **Free email alerts** | One daily email on alert days, even when the app is closed. Opt-in, confirmed, one-click unsubscribe |
 | **The whole family** | Add parents, spouse, kids, pets, vehicles and your home, with their email and phone. Filter Home by person and invite them on WhatsApp or email |
-| **Sign in with Google** | Optional. Puts your name and photo on the app and fills in your email |
+| **Sign in with Google or an email code** | Optional. Puts your name on the app and fills in your email. Family members' emails are verified with a 6-digit code |
+| **WhatsApp reminders (Premium, coming soon)** | Daily, every 3 days, weekly, monthly or quarterly on WhatsApp. Join the waitlist in the app |
 | **Your own storage** | One-tap backup to a private folder in your own Google Drive, and restore on any browser |
 | **Calendar** | Every due date for the month, to plan your spending |
 | **Share** | Send any reminder on WhatsApp |
@@ -110,6 +112,8 @@ Both are optional and free.
 - **Email alerts:** a small Cloudflare Worker (`worker/`) stores only the title, person, due date and alert days of the reminders of people who turn on email alerts. It sends one email a day at 9:00 AM IST through [Brevo](https://www.brevo.com)'s free plan (300 emails a day). Every email has a one-click link to turn alerts off. Sign-up needs email confirmation, so nobody can subscribe someone else.
 - **Sign in with Google and Drive backup (website):** the browser signs in with Google Identity Services (name, email and photo only) and, when you back up, and saves `yaad-karo-backup.json` in the hidden app-data folder of the user's own Drive (`drive.appdata` scope). No server is involved.
 
+- **Email codes and the Premium waitlist:** the same Worker emails 6-digit codes (only a hash is stored, codes expire in 10 minutes, 5 tries) and saves WhatsApp Premium waitlist sign-ups (email, number, preferred rhythm). To see the waitlist, open Cloudflare > D1 > `yaad-karo` > Console and run `SELECT * FROM premium_interest ORDER BY created_at DESC;`.
+
 ### Setting them up
 
 1. **Cloudflare:** create an API token from the "Edit Cloudflare Workers" template, add **D1: Edit**, and add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as secrets of the GitHub environment `YadKaro` (Settings > Environments).
@@ -129,7 +133,29 @@ To run the Worker locally: `cd worker && npm install && npx wrangler d1 migratio
 
 ## Contributing
 
-Issues and pull requests are welcome: bug reports, new categories, translations, design ideas. Run `npm test`, `npm run typecheck` and `npm run lint` before opening a pull request.
+Yaad Karo is in its **early, first-version stage**, and contributions are very welcome. Phone apps (Android and iOS), desktop apps (Windows, macOS, Linux), family sharing and more languages are next on the [roadmap](CONTRIBUTING.md#roadmap-where-you-can-help-next). You can:
+
+- **Report a bug or suggest a feature** in [Issues](https://github.com/21f2001553/yaad-karo/issues)
+- **Translate** it to Hindi, Telugu or your language ([how](CONTRIBUTING.md#translations))
+- **Suggest categories** and renewal rules for Indian paperwork
+- **Improve the design** or accessibility
+- **Write code:** pick a `good first issue` and open a pull request
+- **Share it** with your family and star the repo
+
+Read the [Contributing guide](CONTRIBUTING.md) to get set up in five minutes.
+
+## Support and connect
+
+Yaad Karo is free and ad-free. If it saves you a late fee, you can [offer a chai](https://21f2001553.github.io/yaad-karo/support) (₹99), a meal, or any amount by UPI at `tallamvisist@upi`.
+
+Say hello on [LinkedIn](https://www.linkedin.com/in/visist-tallam/).
+
+## Privacy, terms and security
+
+- [Privacy Policy](PRIVACY.md): your data stays on your device
+- [Terms of Use](TERMS.md)
+- [Security policy](SECURITY.md): how to report a vulnerability privately
+- [Acknowledgements](ACKNOWLEDGEMENTS.md)
 
 ## License
 

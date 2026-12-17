@@ -5,10 +5,12 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { REPO_URL } from '@/config';
+import { LINKEDIN_URL } from '@/lib/support';
 import { t } from '@/i18n';
 import { useAccount } from '@/state/account-context';
 import { fonts, radius, space, useTheme } from '@/theme';
 import { Avatar, Wordmark } from './brand';
+import { LegalLinks } from './legal-links';
 import type { IconName } from './ui';
 
 const ICONS: Record<string, [IconName, IconName]> = {
@@ -55,9 +57,17 @@ export function Sidebar({ state, descriptors, emitter, navigateToTab }: BottomTa
         <Ionicons name="information-circle-outline" size={20} color={theme.textMuted} />
         <Text style={[styles.label, { color: theme.text }]}>{t('tab.about')}</Text>
       </Pressable>
-      <Pressable onPress={() => Linking.openURL(REPO_URL)} style={styles.item} accessibilityRole="link">
+      <Pressable onPress={() => router.push('/support')} style={styles.item} accessibilityRole="link">
+        <Ionicons name="cafe-outline" size={20} color={theme.accent} />
+        <Text style={[styles.label, { color: theme.accent }]}>{t('support.nav')}</Text>
+      </Pressable>
+      <Pressable onPress={() => Linking.openURL(`${REPO_URL}/blob/main/CONTRIBUTING.md`)} style={styles.item} accessibilityRole="link">
         <Ionicons name="logo-github" size={20} color={theme.textMuted} />
-        <Text style={[styles.label, { color: theme.text }]}>GitHub</Text>
+        <Text style={[styles.label, { color: theme.text }]}>{t('sidebar.contribute')}</Text>
+      </Pressable>
+      <Pressable onPress={() => Linking.openURL(LINKEDIN_URL)} style={styles.item} accessibilityRole="link">
+        <Ionicons name="logo-linkedin" size={20} color={theme.textMuted} />
+        <Text style={[styles.label, { color: theme.text }]}>LinkedIn</Text>
       </Pressable>
 
       <Pressable
@@ -87,6 +97,9 @@ export function Sidebar({ state, descriptors, emitter, navigateToTab }: BottomTa
           </>
         )}
       </Pressable>
+      <View style={{ paddingTop: space.sm }}>
+        <LegalLinks center={false} acks={false} />
+      </View>
     </SafeAreaView>
   );
 }

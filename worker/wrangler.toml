@@ -15,7 +15,7 @@ migrations_dir = "migrations"
 
 [vars]
 # Comma-separated origins allowed to call the API from the browser.
-ALLOWED_ORIGINS = "https://21f2001553.github.io,http://localhost:8081,http://localhost:8765"
+ALLOWED_ORIGINS = "https://21f2001553.github.io,https://yaad-karo.pages.dev,https://yaad-karo.vercel.app,http://localhost:8081,http://localhost:8765"
 APP_URL = "https://21f2001553.github.io/yaad-karo/"
 ALERT_FROM_NAME = "Yaad Karo"
 # Secrets (set with `wrangler secret put`): BREVO_API_KEY, ALERT_FROM_EMAIL

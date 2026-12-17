@@ -1,0 +1,64 @@
+name: Deploy website to Cloudflare Pages (yaad-karo.pages.dev)
+
+# A second, shorter address for the same website. Needs the Cloudflare API
+# token in the "YadKaro" environment to include "Cloudflare Pages: Edit".
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: YadKaro
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROJECT: yaad-karo
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the Cloudflare secrets
+        id: check
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::Cloudflare secrets are missing; skipping the pages.dev deploy."
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.skip != '1'
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        if: steps.check.outputs.skip != '1'
+      - name: Create the Pages project if needed
+        id: project
+        if: steps.check.outputs.skip != '1'
+        run: ./scripts/pages-project.sh
+      - name: Find the email alerts API
+        if: steps.project.outputs.ok == '1'
+        run: |
+          SUB="$(./scripts/workers-subdomain.sh || true)"
+          if [ -n "$SUB" ]; then echo "EXPO_PUBLIC_ALERTS_API_URL=https://yaad-karo-alerts.$SUB.workers.dev" >> "$GITHUB_ENV"; fi
+      - name: Export website
+        if: steps.project.outputs.ok == '1'
+        run: npx expo export --platform web && ./scripts/prepare-web.sh
+        env:
+          EXPO_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          EXPO_PUBLIC_APP_URL: https://${{ steps.project.outputs.domain }}/
+          SITE_URL: https://${{ steps.project.outputs.domain }}/
+          SPA_FALLBACK: '0'
+          CI: 1
+      - name: Deploy
+        if: steps.project.outputs.ok == '1'
+        run: npx --yes wrangler@4 pages deploy dist --project-name "$PROJECT" --branch main --commit-dirty=true
+      - name: Address
+        if: steps.project.outputs.ok == '1'
+        run: echo "::notice::Live at https://${{ steps.project.outputs.domain }}/"

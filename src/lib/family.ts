@@ -26,6 +26,8 @@ export interface FamilyMember {
   /** Optional contact details, kept on this device, for invites and (later) their own alerts. */
   email?: string;
   phone?: string;
+  /** True once the member typed in the code we emailed them. */
+  emailVerified?: boolean;
 }
 
 export const RELATIONS: { id: Relation; icon: string }[] = [

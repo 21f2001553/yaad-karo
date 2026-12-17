@@ -1,10 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import { Linking, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Wordmark } from '@/components/brand';
+import { LegalLinks } from '@/components/legal-links';
 import { Button, Card, Screen, Section, T, type IconName } from '@/components/ui';
 import { REPO_URL } from '@/config';
+import { LINKEDIN_URL } from '@/lib/support';
 import { t, type StringKey } from '@/i18n';
 import { WIDE_WIDTH, fonts, radius, space, useTheme } from '@/theme';
 
@@ -32,7 +35,7 @@ const PRIVACY: { icon: IconName; key: StringKey }[] = [
   { icon: 'logo-google', key: 'about.privacy4' },
 ];
 
-const ROADMAP: StringKey[] = ['about.road6', 'about.road3', 'about.road1', 'about.road2', 'about.road4'];
+const ROADMAP: StringKey[] = ['about.road1', 'about.road7', 'about.road6', 'about.road3', 'about.road2', 'about.road4'];
 
 export default function AboutScreen() {
   const theme = useTheme();
@@ -46,7 +49,7 @@ export default function AboutScreen() {
         <T style={{ fontSize: 17, lineHeight: 25, color: theme.text }}>{t('about.tagline')}</T>
         <View style={styles.row}>
           <Button label={t('about.github')} icon="logo-github" onPress={() => Linking.openURL(REPO_URL)} />
-          <Button label={t('about.contribute')} icon="language" variant="secondary" onPress={() => Linking.openURL(`${REPO_URL}#translations`)} />
+          <Button label={t('about.contribute')} icon="language" variant="secondary" onPress={() => Linking.openURL(`${REPO_URL}/blob/main/CONTRIBUTING.md#translations`)} />
         </View>
       </View>
 
@@ -111,6 +114,28 @@ export default function AboutScreen() {
         </Card>
       </Section>
 
+      <Section title={t('about.contributeTitle')}>
+        <Card style={{ gap: space.md }}>
+          <T style={{ lineHeight: 23 }}>{t('about.contributeBody')}</T>
+          <Button
+            label={t('about.contributeCta')}
+            icon="git-pull-request"
+            variant="secondary"
+            onPress={() => Linking.openURL(`${REPO_URL}/blob/main/CONTRIBUTING.md`)}
+          />
+        </Card>
+      </Section>
+
+      <Section title={t('about.supportTitle')}>
+        <Card style={{ gap: space.md }}>
+          <T style={{ lineHeight: 23 }}>{t('about.supportBody')}</T>
+          <View style={styles.row}>
+            <Button label={t('support.nav')} icon="cafe" onPress={() => router.push('/support')} style={{ backgroundColor: theme.accent }} />
+            <Button label="LinkedIn" icon="logo-linkedin" variant="secondary" onPress={() => Linking.openURL(LINKEDIN_URL)} />
+          </View>
+        </Card>
+      </Section>
+
       <Section title={t('about.roadmapTitle')}>
         <Card style={{ gap: space.md }}>
           {ROADMAP.map((r) => (
@@ -119,12 +144,14 @@ export default function AboutScreen() {
               <T style={{ flex: 1 }}>{t(r)}</T>
             </View>
           ))}
+          <Button label={t('premium.open')} icon="logo-whatsapp" variant="secondary" onPress={() => router.push('/premium')} />
         </Card>
       </Section>
 
       <View style={{ alignItems: 'center', gap: 4, marginTop: space.xxl }}>
         <T variant="muted">{t('about.made')}</T>
         <T variant="small">{t('about.version', { v: Constants.expoConfig?.version ?? '1.0.0' })} · MIT</T>
+        <LegalLinks />
       </View>
     </Screen>
   );

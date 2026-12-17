@@ -10,6 +10,7 @@ import type { CategoryId } from '@/lib/types';
 import { firstName, useAccount } from '@/state/account-context';
 import { fonts, radius, space, useTheme } from '@/theme';
 import { Avatar, GoogleButton, Wordmark } from './brand';
+import { LegalLinks } from './legal-links';
 import { Button, CategoryIcon, T, type IconName } from './ui';
 
 const FEATURES: { icon: IconName; title: StringKey; body: StringKey }[] = [
@@ -27,7 +28,20 @@ const STEPS: { title: StringKey; body: StringKey }[] = [
   { title: 'welcome.step3.title', body: 'welcome.step3.body' },
 ];
 
-const QUICK: CategoryId[] = ['insurance', 'vehicle', 'recharges', 'documents', 'warranty', 'medicines'];
+const QUICK: CategoryId[] = [
+  'insurance',
+  'vehicle',
+  'warranty',
+  'recharges',
+  'subscriptions',
+  'loans',
+  'documents',
+  'education',
+  'taxes',
+  'kitchen',
+  'medicines',
+  'custom',
+];
 
 /** A static peek at the app, shown beside the hero on wide screens. */
 const PREVIEW: { category: CategoryId; title: string; meta: string; due: string; tone: 'overdue' | 'week' | 'month' }[] = [
@@ -190,11 +204,18 @@ export function Welcome({ onSample }: { onSample: () => void }) {
           <Pressable onPress={() => router.push('/about')} style={styles.footerLink} accessibilityRole="link">
             <T style={{ color: '#fff', fontWeight: '700' }}>{t('welcome.learnMore')}</T>
           </Pressable>
+          <Pressable onPress={() => router.push('/support')} style={styles.footerLink} accessibilityRole="link">
+            <Ionicons name="cafe" size={16} color="#fff" />
+            <T style={{ color: '#fff', fontWeight: '700' }}>{t('support.nav')}</T>
+          </Pressable>
           <Pressable onPress={() => Linking.openURL(REPO_URL)} style={styles.footerLink} accessibilityRole="link">
             <Ionicons name="logo-github" size={16} color="#fff" />
             <T style={{ color: '#fff', fontWeight: '700' }}>GitHub</T>
           </Pressable>
         </View>
+      </View>
+      <View style={{ marginBottom: space.xl }}>
+        <LegalLinks />
       </View>
     </View>
   );
@@ -218,6 +239,6 @@ const styles = StyleSheet.create({
   previewRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, paddingLeft: space.sm, borderBottomWidth: 1, overflow: 'hidden' },
   previewBar: { position: 'absolute', left: 0, top: 10, bottom: 10, width: 3, borderRadius: 2 },
   renewPill: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: space.md, paddingVertical: 6, borderRadius: radius.pill, marginTop: space.sm },
-  footer: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.md, padding: space.xl, borderRadius: radius.lg, marginBottom: space.xl },
+  footer: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.md, padding: space.xl, borderRadius: radius.lg },
   footerLink: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: 'rgba(255,255,255,0.5)', paddingHorizontal: space.md, paddingVertical: 8, borderRadius: radius.md },
 });

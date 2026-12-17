@@ -3,9 +3,11 @@ import { useCallback, useState } from 'react';
 import { Linking, View } from 'react-native';
 
 import { Avatar, GoogleButton } from '@/components/brand';
+import { LegalLinks } from '@/components/legal-links';
 import { DriveBackupCard, EmailAlertsCard } from '@/components/settings-cloud';
 import { Button, Card, Chip, Screen, Section, T, confirmAction, notify } from '@/components/ui';
 import { REPO_URL } from '@/config';
+import { LINKEDIN_URL } from '@/lib/support';
 import { t } from '@/i18n';
 import {
   getPermission,
@@ -64,7 +66,7 @@ export default function SettingsScreen() {
                 <View style={{ flex: 1 }}>
                   <T style={{ fontWeight: '700' }}>{account.name}</T>
                   <T variant="small">{account.email}</T>
-                  <T variant="small">{t('account.signedIn')}</T>
+                  <T variant="small">{account.provider === 'email' ? t('account.signedInEmail') : t('account.signedIn')}</T>
                 </View>
               </View>
               <Button
@@ -103,6 +105,13 @@ export default function SettingsScreen() {
       </Section>
 
       <EmailAlertsCard />
+
+      <Section title={t('premium.title')}>
+        <Card style={{ gap: space.md }}>
+          <T variant="muted">{t('premium.settingsBody')}</T>
+          <Button label={t('premium.open')} icon="logo-whatsapp" variant="secondary" onPress={() => router.push('/premium')} />
+        </Card>
+      </Section>
       <DriveBackupCard />
 
       <Section title={t('settings.language')}>
@@ -145,6 +154,9 @@ export default function SettingsScreen() {
         <Card style={{ gap: space.md }}>
           <T variant="muted">{t('settings.about.body')}</T>
           <Button label={t('settings.about.open')} variant="secondary" icon="information-circle" onPress={() => router.push('/about')} />
+          <Button label={t('support.nav')} variant="secondary" icon="cafe" onPress={() => router.push('/support')} />
+          <Button label="LinkedIn" variant="ghost" icon="logo-linkedin" onPress={() => Linking.openURL(LINKEDIN_URL)} />
+          <LegalLinks />
           <Button label={t('settings.about.source')} variant="ghost" icon="logo-github" onPress={() => Linking.openURL(REPO_URL)} />
         </Card>
       </Section>

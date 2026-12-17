@@ -3,10 +3,12 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 
+import { EmailCodeVerifier } from '@/components/email-code';
 import { MemberAvatar, MemberForm, countLabel, relationLabel } from '@/components/family-ui';
 import { ReminderCard } from '@/components/reminder-card';
 import { Button, Card, Screen, Section, T, confirmAction, notify } from '@/components/ui';
 import { t } from '@/i18n';
+import { emailCodeAvailable } from '@/lib/email-code';
 import { remindersFor, sameName, whatsappNumber } from '@/lib/family';
 import { APP_URL } from '@/config';
 import { sortByDue } from '@/lib/reminders';
@@ -51,6 +53,30 @@ export default function MemberScreen() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
               <Ionicons name="mail-outline" size={18} color={theme.textMuted} />
               <T style={{ flex: 1 }}>{member.email}</T>
+              {member.emailVerified ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <Ionicons name="checkmark-circle" size={16} color={theme.urgency.later} />
+                  <T variant="small" style={{ color: theme.urgency.later, fontWeight: '700' }}>
+                    {t('family.verified')}
+                  </T>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+          {member.email && !member.emailVerified && emailCodeAvailable ? (
+            <View style={{ gap: space.sm, paddingVertical: space.sm }}>
+              <T style={{ fontWeight: '700' }}>{t('family.verifyTitle', { name: member.name })}</T>
+              <T variant="small" style={{ lineHeight: 19 }}>
+                {t('family.verifyBody', { name: member.name })}
+              </T>
+              <EmailCodeVerifier
+                key={member.email}
+                email={member.email}
+                onVerified={() => {
+                  family.update(member.id, { emailVerified: true });
+                  notify(t('family.verifiedToast', { name: member.name }));
+                }}
+              />
             </View>
           ) : null}
           {member.phone ? (
@@ -86,6 +112,7 @@ export default function MemberScreen() {
             ) : null}
           </View>
           <T variant="small">{t('family.sharingSoon')}</T>
+          <Button label={t('premium.open')} icon="logo-whatsapp" variant="ghost" onPress={() => router.push('/premium')} />
         </Card>
       ) : null}
 

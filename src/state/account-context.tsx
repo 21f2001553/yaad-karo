@@ -11,6 +11,8 @@ const KEY = 'yaadkaro:account';
 
 export interface Account extends GoogleProfile {
   signedInAt: string;
+  /** How the person proved their email. Older saved accounts are Google ones. */
+  provider?: 'google' | 'email';
 }
 
 interface AccountApi {
@@ -19,6 +21,8 @@ interface AccountApi {
   /** True once the person chose to sign in or to carry on without an account. */
   onboarded: boolean;
   signIn(): Promise<Account>;
+  /** Signs in with an email that was just verified with a code. */
+  signInWithEmail(name: string, email: string): Account;
   signOut(): void;
   skip(): void;
 }
@@ -53,10 +57,20 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(async () => {
     const profile = await signInWithGoogle();
-    const account: Account = { ...profile, signedInAt: new Date().toISOString() };
+    const account: Account = { ...profile, signedInAt: new Date().toISOString(), provider: 'google' };
     save({ account, onboarded: true });
     return account;
   }, [save]);
+
+  const signInWithEmail = useCallback(
+    (name: string, email: string) => {
+      const account: Account = { name: name.trim() || email.split('@')[0], email, signedInAt: new Date().toISOString(), provider: 'email' };
+      setLoginHint(email);
+      save({ account, onboarded: true });
+      return account;
+    },
+    [save],
+  );
 
   const signOut = useCallback(() => {
     signOutOfGoogle();
@@ -66,8 +80,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const skip = useCallback(() => save({ account: state.account, onboarded: true }), [save, state.account]);
 
   const api = useMemo<AccountApi>(
-    () => ({ ready, account: state.account, onboarded: state.onboarded, signIn, signOut, skip }),
-    [ready, state, signIn, signOut, skip],
+    () => ({ ready, account: state.account, onboarded: state.onboarded, signIn, signInWithEmail, signOut, skip }),
+    [ready, state, signIn, signInWithEmail, signOut, skip],
   );
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

@@ -18,6 +18,11 @@ export type CategoryId =
   | 'groceries'
   | 'pets'
   | 'home'
+  | 'subscriptions'
+  | 'loans'
+  | 'education'
+  | 'taxes'
+  | 'kitchen'
   | 'custom';
 
 export type RepeatRule =

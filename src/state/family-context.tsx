@@ -14,7 +14,7 @@ interface FamilyApi {
   add(name: string, relation?: Relation, contact?: Contact): FamilyMember;
   /** Adds everyone in the list who is not a member yet. */
   addMany(names: string[]): void;
-  update(id: string, patch: Partial<Pick<FamilyMember, 'name' | 'relation' | 'color' | 'email' | 'phone'>>): void;
+  update(id: string, patch: Partial<Pick<FamilyMember, 'name' | 'relation' | 'color' | 'email' | 'phone' | 'emailVerified'>>): void;
   remove(id: string): void;
   replaceAll(list: FamilyMember[]): void;
 }
@@ -79,8 +79,16 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const update = useCallback((id: string, patch: Partial<Pick<FamilyMember, 'name' | 'relation' | 'color' | 'email' | 'phone'>>) => {
-    setMembers((prev) => prev.map((m) => (m.id === id ? { ...m, ...patch, name: (patch.name ?? m.name).trim() } : m)));
+  const update = useCallback((id: string, patch: Partial<Pick<FamilyMember, 'name' | 'relation' | 'color' | 'email' | 'phone' | 'emailVerified'>>) => {
+    setMembers((prev) =>
+      prev.map((m) => {
+        if (m.id !== id) return m;
+        const next = { ...m, ...patch, name: (patch.name ?? m.name).trim() };
+        // A new email address needs verifying again.
+        if (patch.email !== undefined && patch.email?.toLowerCase() !== m.email?.toLowerCase() && patch.emailVerified === undefined) next.emailVerified = false;
+        return next;
+      }),
+    );
   }, []);
 
   const remove = useCallback((id: string) => setMembers((prev) => prev.filter((m) => m.id !== id)), []);

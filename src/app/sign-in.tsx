@@ -1,11 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Avatar, GoogleButton, Wordmark } from '@/components/brand';
+import { EmailCodeVerifier } from '@/components/email-code';
+import { LegalLinks } from '@/components/legal-links';
 import { Button, Screen, T, notify, type IconName } from '@/components/ui';
 import { t } from '@/i18n';
+import { emailCodeAvailable } from '@/lib/email-code';
 import { googleSignInAvailable } from '@/lib/google-auth';
 import { firstName, useAccount } from '@/state/account-context';
 import { useFamily } from '@/state/family-context';
@@ -24,18 +27,24 @@ function close() {
 
 export default function SignInScreen() {
   const theme = useTheme();
-  const { account, signIn, skip } = useAccount();
+  const { account, signIn, signInWithEmail, skip } = useAccount();
   const family = useFamily();
   const [busy, setBusy] = useState(false);
+  const [withEmail, setWithEmail] = useState(false);
+  const [name, setName] = useState('');
+
+  const welcome = (who: string) => {
+    if (family.members.length === 0) family.add(who, 'self');
+    notify(t('signin.welcome', { name: who }));
+    close();
+  };
 
   const google = async () => {
     setBusy(true);
     try {
       const a = await signIn();
       // The signed-in person becomes "Me" in the family list if it is empty.
-      if (family.members.length === 0) family.add(firstName(a) ?? 'Me', 'self');
-      notify(t('signin.welcome', { name: firstName(a) ?? a.name }));
-      close();
+      welcome(firstName(a) ?? a.name);
     } catch (e) {
       notify(e instanceof Error ? e.message : String(e));
     } finally {
@@ -43,7 +52,7 @@ export default function SignInScreen() {
     }
   };
 
-  const note = !googleSignInAvailable ? (Platform.OS === 'web' ? t('signin.unavailable') : t('signin.native')) : null;
+  const note = !googleSignInAvailable && !emailCodeAvailable ? (Platform.OS === 'web' ? t('signin.unavailable') : t('signin.native')) : null;
 
   return (
     <Screen edges={['top', 'bottom']}>
@@ -75,10 +84,38 @@ export default function SignInScreen() {
           <T variant="small" style={{ color: theme.text }}>
             {note}
           </T>
-        ) : busy ? (
-          <ActivityIndicator color={theme.primary} style={{ paddingVertical: 14 }} />
         ) : (
-          <GoogleButton onPress={google} />
+          <View style={{ gap: space.md }}>
+            {!googleSignInAvailable ? null : busy ? (
+              <ActivityIndicator color={theme.primary} style={{ paddingVertical: 14 }} />
+            ) : (
+              <GoogleButton onPress={google} />
+            )}
+            {emailCodeAvailable ? (
+              withEmail ? (
+                <View style={[styles.emailBox, { borderColor: theme.border }]}>
+                  <T variant="label">{t('signin.emailTitle')}</T>
+                  <TextInput
+                    value={name}
+                    onChangeText={setName}
+                    placeholder={t('signin.namePlaceholder')}
+                    placeholderTextColor={theme.textMuted}
+                    autoComplete="name"
+                    style={[styles.input, { borderColor: theme.border, color: theme.text, backgroundColor: theme.background }]}
+                  />
+                  <EmailCodeVerifier
+                    sendLabel={t('signin.emailSend')}
+                    onVerified={(email) => {
+                      const a = signInWithEmail(name, email);
+                      welcome(firstName(a) ?? a.name);
+                    }}
+                  />
+                </View>
+              ) : (
+                <Button label={t('signin.email')} icon="mail-outline" variant="ghost" onPress={() => setWithEmail(true)} />
+              )
+            ) : null}
+          </View>
         )}
 
         <Button
@@ -89,6 +126,13 @@ export default function SignInScreen() {
             close();
           }}
         />
+
+        <View style={{ gap: 4 }}>
+          <T variant="small" style={{ textAlign: 'center' }}>
+            {t('legal.agree')}
+          </T>
+          <LegalLinks acks={false} />
+        </View>
 
         <View style={{ gap: space.md, marginTop: space.sm }}>
           {PROMISES.map((p) => (
@@ -111,6 +155,8 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'flex-end', paddingTop: space.md },
   card: { maxWidth: 460, width: '100%', alignSelf: 'center', borderWidth: 1, borderRadius: radius.lg, padding: space.xl, gap: space.lg, marginTop: space.md },
   signedIn: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md },
+  emailBox: { borderWidth: 1, borderRadius: radius.md, padding: space.md, gap: space.sm },
+  input: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.lg, paddingVertical: 12, fontSize: 16 },
   promise: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   promiseIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
 });
