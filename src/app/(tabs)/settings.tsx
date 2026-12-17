@@ -64,7 +64,7 @@ export default function SettingsScreen() {
                 <View style={{ flex: 1 }}>
                   <T style={{ fontWeight: '700' }}>{account.name}</T>
                   <T variant="small">{account.email}</T>
-                  <T variant="small">{t('account.signedIn')}</T>
+                  <T variant="small">{account.provider === 'email' ? t('account.signedInEmail') : t('account.signedIn')}</T>
                 </View>
               </View>
               <Button
@@ -103,6 +103,13 @@ export default function SettingsScreen() {
       </Section>
 
       <EmailAlertsCard />
+
+      <Section title={t('premium.title')}>
+        <Card style={{ gap: space.md }}>
+          <T variant="muted">{t('premium.settingsBody')}</T>
+          <Button label={t('premium.open')} icon="logo-whatsapp" variant="secondary" onPress={() => router.push('/premium')} />
+        </Card>
+      </Section>
       <DriveBackupCard />
 
       <Section title={t('settings.language')}>

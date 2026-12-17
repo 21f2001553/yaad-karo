@@ -12,12 +12,19 @@
  *   DELETE /api/subscription       Bearer token
  *   GET    /api/verify?code=...    link in the confirmation email
  *   GET    /api/unsubscribe?code=  link in every alert email
+ *   POST   /api/otp/send           { email }            -> emails a 6-digit code
+ *   POST   /api/otp/verify         { email, code }      -> { verified: true }
+ *   POST   /api/premium/interest   { email, phone?, rhythm? }  WhatsApp Premium waitlist
  */
 import {
   alertsForToday,
   digestHtml,
   digestSubject,
+  generateOtp,
+  hashOtp,
   isEmail,
+  otpHtml,
+  sanitizeInterest,
   sanitizeReminders,
   todayInIndia,
   verifyHtml,
@@ -38,6 +45,9 @@ export interface Env {
 }
 
 const VERIFY_RESEND_MINUTES = 10;
+const OTP_MINUTES = 10;
+const OTP_RESEND_SECONDS = 60;
+const OTP_MAX_ATTEMPTS = 5;
 
 function randomToken(bytes = 24): string {
   const a = new Uint8Array(bytes);
@@ -68,11 +78,11 @@ function json(req: Request, env: Env, body: unknown, status = 200): Response {
 
 function page(title: string, message: string, appUrl: string): Response {
   const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head>
-  <body style="margin:0;background:#F6F5FB;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center">
+  <body style="margin:0;background:#FFFBF5;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center">
   <div style="background:#fff;border-radius:16px;padding:32px;max-width:420px;margin:16px;text-align:center">
-  <div style="font-size:24px;font-weight:800;color:#4338CA">Yaad Karo</div>
-  <h1 style="font-size:20px;color:#16142B">${title}</h1><p style="color:#6B6880">${message}</p>
-  <a href="${appUrl}" style="display:inline-block;background:#4338CA;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px">Open Yaad Karo</a>
+  <div style="font-size:24px;font-weight:800"><span style="color:#0F766E">Yaad</span> <span style="color:#F97316">Karo</span></div>
+  <h1 style="font-size:20px;color:#13302D">${title}</h1><p style="color:#5F6F6C">${message}</p>
+  <a href="${appUrl}" style="display:inline-block;background:#0F766E;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px">Open Yaad Karo</a>
   </div></body></html>`;
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
@@ -165,6 +175,56 @@ async function handle(req: Request, env: Env): Promise<Response> {
     return page('Email alerts turned off', 'You will not get any more emails from Yaad Karo. Your reminders on your device are unchanged.', env.APP_URL);
   }
 
+  if (path === '/api/otp/send' && req.method === 'POST') {
+    const body = (await req.json().catch(() => null)) as { email?: unknown } | null;
+    const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+    if (!isEmail(email)) return json(req, env, { error: 'Please enter a valid email address.' }, 400);
+    const recent = await env.DB.prepare(`SELECT 1 AS x FROM otps WHERE email = ? AND last_sent_at > datetime('now', ?)`)
+      .bind(email, `-${OTP_RESEND_SECONDS} seconds`)
+      .first();
+    if (recent) return json(req, env, { error: 'We just sent a code. Please wait a minute before asking for another.' }, 429);
+    const code = generateOtp();
+    await env.DB.prepare(
+      `INSERT INTO otps (email, code_hash, expires_at, attempts, last_sent_at)
+       VALUES (?, ?, datetime('now', ?), 0, datetime('now'))
+       ON CONFLICT(email) DO UPDATE SET code_hash = excluded.code_hash, expires_at = excluded.expires_at, attempts = 0, last_sent_at = excluded.last_sent_at`,
+    )
+      .bind(email, await hashOtp(email, code), `+${OTP_MINUTES} minutes`)
+      .run();
+    if (env.DRY_RUN === '1') console.log(`[dry-run] code for ${email}: ${code}`);
+    await sendEmail(env, email, `${code} is your Yaad Karo code`, otpHtml(code));
+    return json(req, env, { ok: true, expiresInMinutes: OTP_MINUTES });
+  }
+
+  if (path === '/api/otp/verify' && req.method === 'POST') {
+    const body = (await req.json().catch(() => null)) as { email?: unknown; code?: unknown } | null;
+    const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const code = typeof body?.code === 'string' ? body.code.replace(/\D/g, '') : '';
+    const row = await env.DB.prepare(`SELECT code_hash, attempts, expires_at > datetime('now') AS live FROM otps WHERE email = ?`)
+      .bind(email)
+      .first<{ code_hash: string; attempts: number; live: number }>();
+    if (!row || !row.live) return json(req, env, { error: 'This code has expired. Please ask for a new one.' }, 400);
+    if (row.attempts >= OTP_MAX_ATTEMPTS) return json(req, env, { error: 'Too many wrong tries. Please ask for a new code.' }, 429);
+    if (code.length !== 6 || (await hashOtp(email, code)) !== row.code_hash) {
+      await env.DB.prepare('UPDATE otps SET attempts = attempts + 1 WHERE email = ?').bind(email).run();
+      return json(req, env, { error: 'That code is not right. Please check the email and try again.' }, 400);
+    }
+    await env.DB.prepare('DELETE FROM otps WHERE email = ?').bind(email).run();
+    return json(req, env, { verified: true, email });
+  }
+
+  if (path === '/api/premium/interest' && req.method === 'POST') {
+    const interest = sanitizeInterest(await req.json().catch(() => null));
+    if (!interest) return json(req, env, { error: 'Please enter a valid email address.' }, 400);
+    await env.DB.prepare(
+      `INSERT INTO premium_interest (email, phone, rhythm, created_at, updated_at) VALUES (?, ?, ?, datetime('now'), datetime('now'))
+       ON CONFLICT(email) DO UPDATE SET phone = excluded.phone, rhythm = excluded.rhythm, updated_at = excluded.updated_at`,
+    )
+      .bind(interest.email, interest.phone, interest.rhythm)
+      .run();
+    return json(req, env, { ok: true });
+  }
+
   const sub = await authed(req, env);
   if (!sub) return json(req, env, { error: 'Not signed up for email alerts.' }, 401);
 
@@ -248,8 +308,9 @@ export async function runDaily(env: Env, now = new Date(), base = 'https://examp
       console.error(`Failed to email ${sub.token.slice(0, 6)}…`, err);
     }
   }
-  // Keep the sent log small.
+  // Keep the sent log and old codes small.
   await env.DB.prepare(`DELETE FROM sent WHERE sent_at < datetime('now', '-60 days')`).run();
+  await env.DB.prepare(`DELETE FROM otps WHERE expires_at < datetime('now', '-1 day')`).run();
   return { emails, alerts: alertCount };
 }
 

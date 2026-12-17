@@ -38,7 +38,8 @@ Insurance premiums, driving licence, PUC, FASTag, mobile recharges, credit card 
 | **Reminders that nudge** | Phone alerts at 9:00 AM on the days you pick (30, 7, 1 days before, on the day) and a daily nudge when overdue |
 | **Free email alerts** | One daily email on alert days, even when the app is closed. Opt-in, confirmed, one-click unsubscribe |
 | **The whole family** | Add parents, spouse, kids, pets, vehicles and your home, with their email and phone. Filter Home by person and invite them on WhatsApp or email |
-| **Sign in with Google** | Optional. Puts your name and photo on the app and fills in your email |
+| **Sign in with Google or an email code** | Optional. Puts your name on the app and fills in your email. Family members' emails are verified with a 6-digit code |
+| **WhatsApp reminders (Premium, coming soon)** | Daily, every 3 days, weekly, monthly or quarterly on WhatsApp. Join the waitlist in the app |
 | **Your own storage** | One-tap backup to a private folder in your own Google Drive, and restore on any browser |
 | **Calendar** | Every due date for the month, to plan your spending |
 | **Share** | Send any reminder on WhatsApp |
@@ -109,6 +110,8 @@ Both are optional and free.
 
 - **Email alerts:** a small Cloudflare Worker (`worker/`) stores only the title, person, due date and alert days of the reminders of people who turn on email alerts. It sends one email a day at 9:00 AM IST through [Brevo](https://www.brevo.com)'s free plan (300 emails a day). Every email has a one-click link to turn alerts off. Sign-up needs email confirmation, so nobody can subscribe someone else.
 - **Sign in with Google and Drive backup (website):** the browser signs in with Google Identity Services (name, email and photo only) and, when you back up, and saves `yaad-karo-backup.json` in the hidden app-data folder of the user's own Drive (`drive.appdata` scope). No server is involved.
+
+- **Email codes and the Premium waitlist:** the same Worker emails 6-digit codes (only a hash is stored, codes expire in 10 minutes, 5 tries) and saves WhatsApp Premium waitlist sign-ups (email, number, preferred rhythm). To see the waitlist, open Cloudflare > D1 > `yaad-karo` > Console and run `SELECT * FROM premium_interest ORDER BY created_at DESC;`.
 
 ### Setting them up
 

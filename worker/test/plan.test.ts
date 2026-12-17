@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { alertsForToday, digestHtml, digestSubject, isEmail, sanitizeReminders, todayInIndia } from '../src/plan.ts';
+import { alertsForToday, digestHtml, digestSubject, generateOtp, hashOtp, isEmail, otpHtml, sanitizeInterest, sanitizeReminders, todayInIndia } from '../src/plan.ts';
 
 const r = (id: string, due: string, days = [7, 1, 0]) => ({ id, title: id, person: 'Me', due_date: due, alert_days: days });
 
@@ -47,4 +47,23 @@ test('email html escapes titles and has an unsubscribe link', () => {
 test('email validation', () => {
   assert.ok(isEmail('sri@example.com'));
   assert.ok(!isEmail('not-an-email'));
+});
+
+test('codes are 6 digits and hashes depend on the email', async () => {
+  for (let i = 0; i < 50; i++) assert.match(generateOtp(), /^\d{6}$/);
+  assert.equal(generateOtp(() => new Uint32Array([42])), '000042');
+  const a = await hashOtp('A@x.com', '123456');
+  assert.equal(a, await hashOtp('a@x.com ', '123456'));
+  assert.notEqual(a, await hashOtp('b@x.com', '123456'));
+  assert.match(otpHtml('123456'), /123456/);
+});
+
+test('premium interest keeps only clean fields', () => {
+  assert.equal(sanitizeInterest({ email: 'bad' }), null);
+  assert.deepEqual(sanitizeInterest({ email: ' Me@X.com ', phone: '+91 98765-43210', rhythm: 'weekly' }), {
+    email: 'me@x.com',
+    phone: '919876543210',
+    rhythm: 'weekly',
+  });
+  assert.deepEqual(sanitizeInterest({ email: 'me@x.com', phone: '12', rhythm: 'hourly' }), { email: 'me@x.com', phone: null, rhythm: null });
 });

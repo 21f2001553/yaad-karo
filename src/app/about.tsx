@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import { Linking, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Wordmark } from '@/components/brand';
@@ -119,6 +120,7 @@ export default function AboutScreen() {
               <T style={{ flex: 1 }}>{t(r)}</T>
             </View>
           ))}
+          <Button label={t('premium.open')} icon="logo-whatsapp" variant="secondary" onPress={() => router.push('/premium')} />
         </Card>
       </Section>
 
