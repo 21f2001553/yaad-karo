@@ -1,10 +1,9 @@
 /**
- * Light or dark mode. Follows the phone or browser until the person picks
- * one with the sun/moon button; the choice is remembered.
+ * Light or dark mode. Light is the default; dark only when the person picks
+ * it with the sun/moon button. The choice is remembered.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
-import { useColorScheme } from 'react-native';
 
 export type Scheme = 'light' | 'dark';
 const KEY = 'yaadkaro:theme';
@@ -38,9 +37,8 @@ function subscribe(l: () => void) {
   return () => listeners.delete(l);
 }
 
-/** The colour scheme in use: the person's choice, else the system's. */
+/** The colour scheme in use: the person's choice, else light. */
 export function useScheme(): Scheme {
-  const system = useColorScheme();
   const chosen = useSyncExternalStore(subscribe, () => override, () => override);
-  return chosen ?? (system === 'dark' ? 'dark' : 'light');
+  return chosen ?? 'light';
 }
