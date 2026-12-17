@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Linking, View } from 'react-native';
 
 import { Avatar, GoogleButton } from '@/components/brand';
+import { FULL_LOCALES } from '@/components/display-controls';
 import { LegalLinks } from '@/components/legal-links';
 import { DriveBackupCard, EmailAlertsCard } from '@/components/settings-cloud';
 import { Button, Card, Chip, Screen, Section, T, confirmAction, notify } from '@/components/ui';
@@ -20,12 +21,14 @@ import {
 import { useAccount } from '@/state/account-context';
 import { useFamily } from '@/state/family-context';
 import { useLocale } from '@/state/locale-context';
+import { setThemeMode, useScheme } from '@/state/theme-mode';
 import { useReminders } from '@/state/reminders-context';
 import { useAddSamples } from '@/state/use-samples';
 import { space } from '@/theme';
 
 export default function SettingsScreen() {
   const { locale, change } = useLocale();
+  const scheme = useScheme();
   const { clearAll, resync, reminders } = useReminders();
   const addSamples = useAddSamples();
   const { account, signOut } = useAccount();
@@ -124,6 +127,14 @@ export default function SettingsScreen() {
             ))}
           </View>
           <T variant="small">{t('settings.language.body')}</T>
+          {!FULL_LOCALES.includes(locale) ? <T variant="small">{t('lang.partial')}</T> : null}
+        </Card>
+      </Section>
+
+      <Section title={t('settings.theme')}>
+        <Card style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+          <Chip label={t('theme.light')} icon="sunny" selected={scheme === 'light'} onPress={() => setThemeMode('light')} />
+          <Chip label={t('theme.dark')} icon="moon" selected={scheme === 'dark'} onPress={() => setThemeMode('dark')} />
         </Card>
       </Section>
 

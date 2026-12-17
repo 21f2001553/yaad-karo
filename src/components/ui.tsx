@@ -6,6 +6,7 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { getCategory } from '@/lib/categories';
 import type { CategoryId } from '@/lib/types';
 import { MAX_WIDTH, fonts, radius, space, useTheme } from '@/theme';
+import { askConfirm, hasFeedbackHost, showToast } from '@/lib/feedback';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -168,6 +169,10 @@ export function Section({ title, children, right }: { title: string; children: R
 
 /** Cross-platform yes/no. Alert.alert does nothing on the web, so use confirm() there. */
 export function confirmAction(message: string, confirmLabel: string, onConfirm: () => void, cancelLabel = 'Cancel') {
+  if (hasFeedbackHost()) {
+    askConfirm({ message, confirmLabel, cancelLabel, onConfirm });
+    return;
+  }
   if (Platform.OS === 'web') {
     if (globalThis.confirm?.(message)) onConfirm();
     return;
@@ -179,6 +184,10 @@ export function confirmAction(message: string, confirmLabel: string, onConfirm: 
 }
 
 export function notify(message: string) {
+  if (hasFeedbackHost()) {
+    showToast(message);
+    return;
+  }
   if (Platform.OS === 'web') {
     globalThis.alert?.(message);
     return;

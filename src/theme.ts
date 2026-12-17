@@ -1,4 +1,4 @@
-import { useColorScheme } from 'react-native';
+import { useScheme } from './state/theme-mode';
 
 import type { Urgency } from '@/lib/types';
 
@@ -51,7 +51,7 @@ const dark: typeof light = {
 export type Theme = typeof light;
 
 export function useTheme(): Theme {
-  return useColorScheme() === 'dark' ? dark : light;
+  return useScheme() === 'dark' ? dark : light;
 }
 
 export const radius = { sm: 8, md: 14, lg: 20, pill: 999 };

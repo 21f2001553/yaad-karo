@@ -51,6 +51,7 @@ export function EmailCodeVerifier({
 
   const check = () =>
     run(async () => {
+      if (code.length !== 6) throw new Error(t('code.short'));
       await checkEmailCode(sentTo!, code);
       onVerified(sentTo!.toLowerCase());
     });
@@ -97,6 +98,19 @@ export function EmailCodeVerifier({
               <Button label={t('code.resend')} variant="ghost" onPress={send} style={{ paddingHorizontal: space.md }} />
               <Button label={t('code.verify')} icon="checkmark" onPress={check} style={{ flex: 1, opacity: code.length === 6 ? 1 : 0.5 }} />
             </View>
+          )}
+          {fixedEmail || busy ? null : (
+            <T
+              variant="small"
+              accessibilityRole="button"
+              style={{ color: theme.primary, textAlign: 'center', paddingVertical: 2 }}
+              onPress={() => {
+                setSentTo(null);
+                setCode('');
+                setError(null);
+              }}>
+              {t('code.change')}
+            </T>
           )}
         </>
       )}

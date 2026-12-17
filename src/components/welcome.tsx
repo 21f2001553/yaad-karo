@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { REPO_URL } from '@/config';
@@ -10,7 +11,7 @@ import type { CategoryId } from '@/lib/types';
 import { firstName, useAccount } from '@/state/account-context';
 import { fonts, radius, space, useTheme } from '@/theme';
 import { Avatar, GoogleButton, Wordmark } from './brand';
-import { LanguageSwitch } from './language-switch';
+import { DisplayControls } from './display-controls';
 import { LegalLinks } from './legal-links';
 import { Button, CategoryIcon, T, type IconName } from './ui';
 
@@ -29,10 +30,13 @@ const STEPS: { title: StringKey; body: StringKey }[] = [
   { title: 'welcome.step3.title', body: 'welcome.step3.body' },
 ];
 
+/** The quick-add tiles, most asked-for first: insurance, passport and visa, warranties, darshan and tickets. */
 const QUICK: CategoryId[] = [
   'insurance',
-  'vehicle',
+  'travel',
   'warranty',
+  'bookings',
+  'vehicle',
   'recharges',
   'subscriptions',
   'loans',
@@ -41,8 +45,43 @@ const QUICK: CategoryId[] = [
   'kitchen',
   'occasions',
   'medicines',
+  'checkups',
   'custom',
 ];
+
+/** One quick-add tile, tinted in its category colour, lifting on hover. */
+function QuickTile({ id, width }: { id: CategoryId; width: `${number}%` }) {
+  const theme = useTheme();
+  const [hover, setHover] = useState(false);
+  const cat = getCategory(id);
+  return (
+    <Pressable
+      onPress={() => router.push({ pathname: '/reminder/new', params: { category: id } })}
+      onHoverIn={() => setHover(true)}
+      onHoverOut={() => setHover(false)}
+      accessibilityRole="button"
+      accessibilityLabel={t(cat.label)}
+      style={({ pressed }) => [
+        styles.quickItem,
+        {
+          width,
+          backgroundColor: hover ? cat.color + '1A' : theme.surface,
+          borderColor: hover ? cat.color : cat.color + '40',
+          transform: [{ translateY: hover ? -3 : 0 }, { scale: pressed ? 0.97 : 1 }],
+          shadowColor: cat.color,
+          shadowOpacity: hover ? 0.25 : 0,
+          shadowRadius: 14,
+          shadowOffset: { width: 0, height: 6 },
+        },
+      ]}>
+      <View style={[styles.quickStripe, { backgroundColor: cat.color }]} />
+      <CategoryIcon id={id} size={46} />
+      <T variant="small" style={{ color: theme.text, fontFamily: fonts.semibold, textAlign: 'center', lineHeight: 17 }} numberOfLines={2}>
+        {t(cat.label)}
+      </T>
+    </Pressable>
+  );
+}
 
 /** A static peek at the app, shown beside the hero on wide screens. */
 const PREVIEW: { category: CategoryId; title: string; meta: string; due: string; tone: 'overdue' | 'week' | 'month' }[] = [
@@ -100,7 +139,7 @@ export function Welcome({ onSample }: { onSample: () => void }) {
           {width < 900 ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: space.sm }}>
               <Wordmark size={26} />
-              <LanguageSwitch />
+              <DisplayControls />
             </View>
           ) : null}
           <T style={[styles.headline, { color: theme.text, fontSize: width >= 700 ? 36 : 29, lineHeight: width >= 700 ? 44 : 36 }]}>
@@ -146,24 +185,7 @@ export function Welcome({ onSample }: { onSample: () => void }) {
         </T>
         <View style={styles.grid}>
           {QUICK.map((id) => (
-            <Pressable
-              key={id}
-              onPress={() => router.push({ pathname: '/reminder/new', params: { category: id } })}
-              accessibilityRole="button"
-              style={({ pressed }) => [
-                styles.quickItem,
-                {
-                  width: columns === 3 ? '15.6%' : '31.5%',
-                  backgroundColor: theme.surface,
-                  borderColor: theme.border,
-                  opacity: pressed ? 0.8 : 1,
-                },
-              ]}>
-              <CategoryIcon id={id} size={44} />
-              <T variant="small" style={{ color: theme.text, fontWeight: '600', textAlign: 'center' }} numberOfLines={2}>
-                {t(getCategory(id).label)}
-              </T>
-            </Pressable>
+            <QuickTile key={id} id={id} width={width >= 700 ? '19.1%' : '31.8%'} />
           ))}
         </View>
       </View>
@@ -239,7 +261,8 @@ const styles = StyleSheet.create({
   signedIn: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   note: { flexDirection: 'row', gap: space.sm, alignItems: 'flex-start', padding: space.md, borderRadius: radius.md },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, justifyContent: 'space-between' },
-  quickItem: { alignItems: 'center', gap: space.sm, paddingVertical: space.lg, paddingHorizontal: space.xs, borderRadius: radius.md, borderWidth: 1 },
+  quickItem: { alignItems: 'center', gap: space.sm, paddingTop: space.lg + 2, paddingBottom: space.lg, paddingHorizontal: space.xs, borderRadius: radius.md, borderWidth: 1, overflow: 'hidden', minHeight: 118 },
+  quickStripe: { position: 'absolute', top: 0, left: 0, right: 0, height: 3 },
   feature: { padding: space.lg, borderRadius: radius.md, borderWidth: 1, gap: space.sm },
   featureIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   stepNum: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },

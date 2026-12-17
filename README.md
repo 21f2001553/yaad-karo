@@ -34,14 +34,15 @@ Insurance premiums, driving licence, PUC, FASTag, mobile recharges, credit card 
 
 | | |
 | --- | --- |
-| **Made for Indian homes** | 18 categories with smart defaults: insurance, vehicle, warranties, recharges and bills, OTT and subscriptions, loans and EMIs, licences, cards, school and college fees, taxes, kitchen and gas, birthdays and anniversaries, medicines, check-ups, groceries, pets, home and custom. PUC every 6 months, recharge every 28 days, EMI monthly, gas cylinder every 45 days, ITR yearly |
+| **Made for Indian homes** | 20 categories with smart defaults: insurance, passport and visa, warranties, darshan and tickets, vehicle, recharges and bills, OTT and subscriptions, loans and EMIs, licences, cards, school and college fees, taxes, kitchen and gas, birthdays and anniversaries, medicines, check-ups, groceries, pets, home and custom. PUC every 6 months, recharge every 28 days, EMI monthly, gas cylinder every 45 days, ITR yearly, passport alerts from 6 months before expiry |
 | **Any rhythm** | Once, daily, every 3 days, weekly, every 2 weeks, monthly, quarterly, every 6 months, yearly. Tap **Renewed** and it rolls to the next date |
 | **Reminders that nudge** | Phone alerts at 9:00 AM on the days you pick (30, 7, 1 days before, on the day) and a daily nudge when overdue |
 | **Free email alerts** | One daily email on alert days, even when the app is closed. Opt-in, confirmed, one-click unsubscribe |
 | **The whole family** | Add parents, spouse, kids, pets, vehicles and your home, with their email and phone. Filter Home by person |
 | **Shared family list** | Invite your spouse or parents with a link on WhatsApp or email. Everyone sees and edits the same list, synced within about 30 seconds. End-to-end encrypted (AES-256-GCM): the key stays in the invite link's `#` part, so the server stores only ciphertext |
 | **Google Calendar and more** | Add any reminder to Google Calendar in one tap, or download one `.ics` file with repeats and 9 AM alarms for Google, Apple or Outlook Calendar |
-| **English, हिन्दी, తెలుగు** | The whole app in Hindi or Telugu. Switch from the sidebar, the welcome page or Settings |
+| **11 languages** | The whole app in English, हिन्दी and తెలుగు; the main screens in ಕನ್ನಡ, தமிழ், മലയാളം, Français, Svenska, 日本語, 中文 and 한국어. Tap the globe button |
+| **Light and dark mode** | A sun/moon button next to the language menu, remembered on your device |
 | **Yearly spend** | What the next 12 months will cost, by month and by category |
 | **Sign in with Google or an email code** | Optional. Puts your name on the app and fills in your email. Family members' emails are verified with a 6-digit code |
 | **WhatsApp reminders (Premium, coming soon)** | Daily, every 3 days, weekly, monthly or quarterly on WhatsApp. Join the waitlist in the app |
@@ -139,7 +140,7 @@ To run the Worker locally: `cd worker && npm install && npx wrangler d1 migratio
 Yaad Karo is in its **early, first-version stage**, and contributions are very welcome. Phone apps (Android and iOS), desktop apps (Windows, macOS, Linux) and smart scan are next on the [roadmap](CONTRIBUTING.md#roadmap-where-you-can-help-next). You can:
 
 - **Report a bug or suggest a feature** in [Issues](https://github.com/21f2001553/yaad-karo/issues)
-- **Translate** it to Tamil, Kannada, Marathi, Bengali or your language, or polish the Hindi and Telugu ([how](CONTRIBUTING.md#translations))
+- **Translate** it to Marathi, Bengali, Gujarati or your language, finish the longer pages in Kannada, Tamil, Malayalam and the rest, or polish the Hindi and Telugu ([how](CONTRIBUTING.md#translations))
 - **Suggest categories** and renewal rules for Indian paperwork
 - **Improve the design** or accessibility
 - **Write code:** pick a `good first issue` and open a pull request

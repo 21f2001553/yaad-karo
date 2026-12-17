@@ -9,7 +9,7 @@ import { MonthGrid, monthOf, type MonthRef } from '@/components/month-grid';
 import { ReminderCard } from '@/components/reminder-card';
 import { Button, Card, Chip, Screen, Section, T } from '@/components/ui';
 import { t } from '@/i18n';
-import { formatDay, monthNames } from '@/lib/dates';
+import { formatDay, monthYear } from '@/lib/dates';
 import { sortByDue, urgencyOf } from '@/lib/reminders';
 import { useReminders } from '@/state/reminders-context';
 import { space, useTheme } from '@/theme';
@@ -62,7 +62,7 @@ export default function CalendarScreen() {
         </Card>
 
         <Section
-          title={selected ? formatDay(selected, true) : t('calendar.thisMonth', { month: `${monthNames[month.month]} ${month.year}` })}>
+          title={selected ? formatDay(selected, true) : t('calendar.thisMonth', { month: monthYear(month.year, month.month) })}>
           {list.length === 0 ? (
             <T variant="muted">{t('calendar.noItems')}</T>
           ) : (

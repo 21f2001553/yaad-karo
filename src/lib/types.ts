@@ -8,6 +8,8 @@
 
 export type CategoryId =
   | 'insurance'
+  | 'travel'
+  | 'bookings'
   | 'vehicle'
   | 'documents'
   | 'cards'

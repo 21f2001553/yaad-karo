@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Avatar, GoogleButton, Wordmark } from '@/components/brand';
+import { DisplayControls } from '@/components/display-controls';
 import { EmailCodeVerifier } from '@/components/email-code';
 import { LegalLinks } from '@/components/legal-links';
 import { Button, Screen, T, notify, type IconName } from '@/components/ui';
@@ -32,6 +33,17 @@ export default function SignInScreen() {
   const [busy, setBusy] = useState(false);
   const [withEmail, setWithEmail] = useState(false);
   const [name, setName] = useState('');
+  const [agreed, setAgreed] = useState(false);
+  const [needConsent, setNeedConsent] = useState(false);
+
+  /** Sign-in needs the person to tick the Terms and Privacy box first. */
+  const ifAgreed = (fn: () => void) => () => {
+    if (!agreed) {
+      setNeedConsent(true);
+      return;
+    }
+    fn();
+  };
 
   const welcome = (who: string) => {
     if (family.members.length === 0) family.add(who, 'self');
@@ -57,6 +69,7 @@ export default function SignInScreen() {
   return (
     <Screen edges={['top', 'bottom']}>
       <View style={styles.top}>
+        <DisplayControls />
         <Pressable onPress={close} accessibilityRole="button" accessibilityLabel={t('common.cancel')} hitSlop={12}>
           <Ionicons name="close" size={26} color={theme.textMuted} />
         </Pressable>
@@ -86,13 +99,27 @@ export default function SignInScreen() {
           </T>
         ) : (
           <View style={{ gap: space.md }}>
+            <Consent
+              agreed={agreed}
+              onToggle={() => {
+                setAgreed(!agreed);
+                setNeedConsent(false);
+              }}
+            />
+            {needConsent && !agreed ? (
+              <T variant="small" style={{ color: theme.danger }} accessibilityLiveRegion="polite">
+                {t('legal.consentNeeded')}
+              </T>
+            ) : null}
             {!googleSignInAvailable ? null : busy ? (
               <ActivityIndicator color={theme.primary} style={{ paddingVertical: 14 }} />
             ) : (
-              <GoogleButton onPress={google} />
+              <View style={{ opacity: agreed ? 1 : 0.55 }}>
+                <GoogleButton onPress={ifAgreed(google)} />
+              </View>
             )}
             {emailCodeAvailable ? (
-              withEmail ? (
+              withEmail && agreed ? (
                 <View style={[styles.emailBox, { borderColor: theme.border }]}>
                   <T variant="label">{t('signin.emailTitle')}</T>
                   <TextInput
@@ -112,7 +139,7 @@ export default function SignInScreen() {
                   />
                 </View>
               ) : (
-                <Button label={t('signin.email')} icon="mail-outline" variant="ghost" onPress={() => setWithEmail(true)} />
+                <Button label={t('signin.email')} icon="mail-outline" variant="ghost" onPress={ifAgreed(() => setWithEmail(true))} />
               )
             ) : null}
           </View>
@@ -151,8 +178,44 @@ export default function SignInScreen() {
   );
 }
 
+/** "[ ] I have read and agree to the Terms of Use and the Privacy Policy", with both as links. */
+function Consent({ agreed, onToggle }: { agreed: boolean; onToggle: () => void }) {
+  const theme = useTheme();
+  const link = { color: theme.primary, textDecorationLine: 'underline' as const, fontWeight: '600' as const };
+  const parts = t('legal.consent').split(/(\{terms\}|\{privacy\})/);
+  return (
+    <Pressable
+      onPress={onToggle}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: agreed }}
+      aria-checked={agreed}
+      style={[styles.consent, { borderColor: agreed ? theme.primary : theme.border, backgroundColor: agreed ? theme.primarySoft : theme.background }]}>
+      <View style={[styles.box, { borderColor: agreed ? theme.primary : theme.textMuted, backgroundColor: agreed ? theme.primary : 'transparent' }]}>
+        {agreed ? <Ionicons name="checkmark" size={15} color={theme.primaryText} /> : null}
+      </View>
+      <T variant="small" style={{ flex: 1, color: theme.text, lineHeight: 20 }}>
+        {parts.map((p, i) =>
+          p === '{terms}' ? (
+            <T key={i} variant="small" style={link} onPress={() => router.push('/terms')}>
+              {t('legal.terms')}
+            </T>
+          ) : p === '{privacy}' ? (
+            <T key={i} variant="small" style={link} onPress={() => router.push('/privacy')}>
+              {t('legal.privacy')}
+            </T>
+          ) : (
+            p
+          ),
+        )}
+      </T>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', justifyContent: 'flex-end', paddingTop: space.md },
+  consent: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: 1, borderRadius: radius.md, padding: space.md },
+  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: space.md },
   card: { maxWidth: 460, width: '100%', alignSelf: 'center', borderWidth: 1, borderRadius: radius.lg, padding: space.xl, gap: space.lg, marginTop: space.md },
   signedIn: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md },
   emailBox: { borderWidth: 1, borderRadius: radius.md, padding: space.md, gap: space.sm },

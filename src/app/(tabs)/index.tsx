@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Avatar } from '@/components/brand';
+import { DisplayControls } from '@/components/display-controls';
 import { MemberAvatar } from '@/components/family-ui';
 import { AddFab } from '@/components/fab';
 import { ReminderCard } from '@/components/reminder-card';
@@ -55,6 +56,7 @@ export default function HomeScreen() {
   const usedCategories = CATEGORIES.filter((c) => reminders.some((r) => r.category === c.id));
   const people = members.filter((m) => reminders.some((r) => sameName(r.person, m.name)));
   const name = firstName(account);
+  const { width } = useWindowDimensions();
 
   if (!ready) return <Screen>{null}</Screen>;
 
@@ -69,6 +71,11 @@ export default function HomeScreen() {
   return (
     <View style={{ flex: 1 }}>
       <Screen>
+        {width < 900 ? (
+          <View style={{ paddingTop: space.md, marginBottom: -space.sm }}>
+            <DisplayControls />
+          </View>
+        ) : null}
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
             <T variant="muted">{greeting()}</T>

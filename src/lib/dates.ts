@@ -93,15 +93,26 @@ export const monthNames = MONTHS_LONG;
 export const weekdayNames = WEEKDAYS_SHORT;
 
 /** Switches month and weekday names for the app language. The arrays change in place. */
-export function setDateNames(long: string[], short: string[], weekdays: string[]) {
+export function setDateNames(long: string[], short: string[], weekdays: string[], yearFirst?: { y: string; m: string; d: string }) {
+  YEAR_FIRST = yearFirst ?? null;
   MONTHS_LONG.splice(0, 12, ...long);
   MONTHS_SHORT.splice(0, 12, ...short);
   WEEKDAYS_SHORT.splice(0, 7, ...weekdays);
 }
 
+/** Year-month-day suffixes for Japanese, Chinese and Korean ("2026年12月17日"); null elsewhere. */
+let YEAR_FIRST: { y: string; m: string; d: string } | null = null;
+
+/** "December 2026", or "2026年12月" in Japanese and Chinese. */
+export function monthYear(year: number, monthIndex: number): string {
+  return YEAR_FIRST ? `${year}${YEAR_FIRST.y}${MONTHS_LONG[monthIndex]}` : `${MONTHS_LONG[monthIndex]} ${year}`;
+}
+
 /** "17 Dec 2026", the way dates are usually written in India. */
 export function formatDay(day: string, withWeekday = false): string {
   const d = parseDay(day);
-  const base = `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
+  const base = YEAR_FIRST
+    ? `${d.getFullYear()}${YEAR_FIRST.y}${d.getMonth() + 1}${YEAR_FIRST.m}${d.getDate()}${YEAR_FIRST.d}`
+    : `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;
   return withWeekday ? `${WEEKDAYS_SHORT[d.getDay()]}, ${base}` : base;
 }
