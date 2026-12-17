@@ -17,6 +17,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Reads the Cloudflare secrets and GOOGLE_CLIENT_ID from the "YadKaro" environment.
+    environment: YadKaro
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

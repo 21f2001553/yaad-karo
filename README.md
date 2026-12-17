@@ -77,9 +77,9 @@ Both are optional and free.
 
 ### Setting them up
 
-1. **Cloudflare:** create an API token from the "Edit Cloudflare Workers" template, add **D1: Edit**, and add GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-2. **Brevo:** verify a sender email, create an API key, and add GitHub secrets `BREVO_API_KEY` and `ALERT_FROM_EMAIL`.
-3. **Google:** create an OAuth "Web application" client with the Drive API enabled, add the website's origin, and save the client ID as the GitHub Actions variable `GOOGLE_CLIENT_ID`.
+1. **Cloudflare:** create an API token from the "Edit Cloudflare Workers" template, add **D1: Edit**, and add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as secrets of the GitHub environment `YadKaro` (Settings > Environments).
+2. **Brevo:** verify a sender email, create an API key (it starts with `xkeysib-`), and add `BREVO_API_KEY` and `ALERT_FROM_EMAIL` as secrets of the same environment.
+3. **Google:** create an OAuth "Web application" client with the Drive API enabled, add the website's origin, and save the client ID as the variable `GOOGLE_CLIENT_ID` in the same environment.
 4. Re-run the "Deploy email alerts to Cloudflare" and "Deploy website to GitHub Pages" workflows.
 
 To run the Worker locally: `cd worker && npm install && npx wrangler d1 migrations apply yaad-karo --local && npx wrangler dev --var DRY_RUN:1`. Emails are logged instead of sent, and `GET /__run-daily` runs the daily job by hand.
