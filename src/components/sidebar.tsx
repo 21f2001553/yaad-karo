@@ -24,7 +24,7 @@ const ICONS: Record<string, [IconName, IconName]> = {
 /** Laptop and tablet navigation: the logo, the tabs, and links to About and GitHub. */
 export function Sidebar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const theme = useTheme();
-  const { account } = useAccount();
+  const { account, ready } = useAccount();
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left']} style={[styles.bar, { backgroundColor: theme.surface, borderRightColor: theme.border }]}>
@@ -104,7 +104,7 @@ export function Sidebar({ state, descriptors, emitter, navigateToTab }: BottomTa
               </Text>
             </View>
           </>
-        ) : (
+        ) : !ready ? null : (
           <>
             <Ionicons name="person-circle-outline" size={30} color={theme.primary} />
             <Text style={{ color: theme.primary, fontFamily: fonts.semibold }}>{t('account.signIn')}</Text>
