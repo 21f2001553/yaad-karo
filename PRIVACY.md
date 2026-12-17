@@ -39,7 +39,7 @@ If you join the waitlist we store your email, WhatsApp number and how often you 
 
 ## Google sign-in and Google Drive backup (optional)
 
-Sign-in happens in your browser with Google. Google shares your name, email address and profile photo with the app; they are kept on your device only. Backups are saved to a hidden app folder in your own Google Drive (the drive.appdata permission), which lets Yaad Karo see only its own backup file and none of your other files. Our servers never receive your Google data or tokens.
+Sign-in happens in your browser with Google. Google shares your name, email address and profile photo with the app; they are kept on your device only. Backups are saved to a hidden app folder in your own Google Drive (the drive.appdata permission), which lets Yaad Karo see only its own backup file and none of your other files. When you sign in with Google, the same popup asks for this folder and, if you allow it, the app backs up automatically a few seconds after each change; you can untick Drive in that popup and back up by hand instead. Our servers never receive your Google data or tokens.
 
 Yaad Karo's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. You can remove access at any time at myaccount.google.com/permissions.
 

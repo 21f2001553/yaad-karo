@@ -13,6 +13,7 @@ import { FeedbackHost } from '@/components/feedback-host';
 import { t } from '@/i18n';
 import { configureNotifications, onNotificationOpened } from '@/lib/notifications';
 import { AccountProvider } from '@/state/account-context';
+import { DriveAutoBackup } from '@/state/drive-autosync';
 import { EmailAlertsSync } from '@/state/email-alerts-sync';
 import { FamilyProvider } from '@/state/family-context';
 import { FamilyShareProvider } from '@/state/family-share';
@@ -66,6 +67,7 @@ function AppShell() {
             <RemindersProvider>
               <FamilyShareProvider>
               <EmailAlertsSync />
+              <DriveAutoBackup />
               <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
               <Stack key={locale} screenOptions={{ headerShadowVisible: false, headerStyle: { backgroundColor: theme.background } }}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

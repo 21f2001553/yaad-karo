@@ -8,7 +8,7 @@ import { DisplayControls } from '@/components/display-controls';
 import { MemberAvatar } from '@/components/family-ui';
 import { AddFab } from '@/components/fab';
 import { ReminderCard } from '@/components/reminder-card';
-import { Chip, Screen, Section, T } from '@/components/ui';
+import { Chip, Screen, Section, T, notify } from '@/components/ui';
 import { Welcome } from '@/components/welcome';
 import { t, type StringKey } from '@/i18n';
 import { autoDebitsByBank } from '@/lib/autopay';
@@ -18,6 +18,7 @@ import { sameName } from '@/lib/family';
 import { sortByDue, urgencyOf } from '@/lib/reminders';
 import type { CategoryId, Reminder, Urgency } from '@/lib/types';
 import { firstName, useAccount } from '@/state/account-context';
+import { saveNow, useDriveSync } from '@/state/drive-autosync';
 import { useFamily } from '@/state/family-context';
 import { useReminders } from '@/state/reminders-context';
 import { useAddSamples } from '@/state/use-samples';
@@ -42,6 +43,7 @@ export default function HomeScreen() {
   const { account } = useAccount();
   const { members } = useFamily();
   const addSamples = useAddSamples();
+  const drive = useDriveSync();
   const [filter, setFilter] = useState<CategoryId | 'all'>('all');
   const [person, setPerson] = useState<string | null>(null);
 
@@ -108,6 +110,19 @@ export default function HomeScreen() {
           <Stat label={t('home.stat.week')} value={count('week')} color={theme.urgency.week} icon="time" />
           <Stat label={t('home.stat.month')} value={count('month')} color={theme.urgency.month} icon="calendar" />
         </View>
+
+        {drive.status === 'pending' ? (
+          <Pressable
+            onPress={() => saveNow(reminders, members).catch((e) => notify(e instanceof Error ? e.message : String(e)))}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.debits, { backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, opacity: pressed ? 0.8 : 1 }]}>
+            <View style={[styles.debitsIcon, { backgroundColor: theme.primarySoft }]}>
+              <Ionicons name="cloud-upload" size={18} color={theme.primary} />
+            </View>
+            <T style={{ flex: 1, fontFamily: fonts.semibold, color: theme.text }}>{t('drive.pendingBanner')}</T>
+            <Ionicons name="chevron-forward" size={18} color={theme.primary} />
+          </Pressable>
+        ) : null}
 
         {debits.length > 0 ? (
           <Pressable

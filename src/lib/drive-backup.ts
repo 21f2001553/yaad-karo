@@ -17,10 +17,12 @@ export interface BackupFile {
   family?: FamilyMember[];
 }
 
-export async function backupToDrive(_reminders: Reminder[], _family: FamilyMember[] = []): Promise<string> {
+export class NeedsTapError extends Error {}
+
+export async function backupToDrive(_reminders: Reminder[], _family: FamilyMember[] = [], _silent = false): Promise<string> {
   throw new Error('Drive backup is available on the website for now.');
 }
 
-export async function restoreFromDrive(): Promise<BackupFile | null> {
+export async function restoreFromDrive(_silent = false): Promise<BackupFile | null> {
   throw new Error('Drive backup is available on the website for now.');
 }

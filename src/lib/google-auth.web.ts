@@ -20,6 +20,8 @@ export interface GoogleProfile {
 interface TokenResponse {
   access_token?: string;
   expires_in?: number;
+  /** The scopes the person actually granted, space separated. */
+  scope?: string;
   error?: string;
 }
 
@@ -80,7 +82,12 @@ export async function getToken(scopes: string[]): Promise<string> {
       login_hint: hint,
       callback: (r) => {
         if (!r.access_token) return reject(new Error(r.error ?? 'Google sign-in was cancelled.'));
-        cache.set(key, { token: r.access_token, expiresAt: Date.now() + (r.expires_in ?? 3600) * 1000 });
+        const entry = { token: r.access_token, expiresAt: Date.now() + (r.expires_in ?? 3600) * 1000 };
+        const granted = (r.scope ?? key).split(' ');
+        cache.set(key, entry);
+        // One popup can grant both sign-in and Drive; remember each part on its own.
+        if (granted.includes('email')) cache.set(PROFILE_SCOPES.join(' '), entry);
+        if (granted.includes(DRIVE_SCOPE)) cache.set(DRIVE_SCOPE, entry);
         resolve(r.access_token);
       },
       error_callback: (e) =>
@@ -90,13 +97,24 @@ export async function getToken(scopes: string[]): Promise<string> {
   });
 }
 
+/** A token that is still valid, without opening any popup, or null. */
+export function cachedToken(scopes: string[]): string | null {
+  const hit = cache.get(scopes.join(' '));
+  return hit && hit.expiresAt > Date.now() + 60_000 ? hit.token : null;
+}
+
 /** Forgets a token that Google rejected. */
 export function dropToken(scopes: string[]) {
   cache.delete(scopes.join(' '));
 }
 
+/**
+ * Signs in and, in the same Google popup, asks for the private Drive app
+ * folder so backups can run on their own. The person may untick Drive; then
+ * sign-in still works and backups stay manual.
+ */
 export async function signInWithGoogle(): Promise<GoogleProfile> {
-  const token = await getToken(PROFILE_SCOPES);
+  const token = await getToken([...PROFILE_SCOPES, DRIVE_SCOPE]);
   const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: `Bearer ${token}` } });
   if (!res.ok) {
     dropToken(PROFILE_SCOPES);

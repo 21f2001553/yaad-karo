@@ -1,11 +1,11 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, Platform, TextInput, View } from 'react-native';
 
 import { t } from '@/i18n';
 import { formatDay, toDayString } from '@/lib/dates';
-import { backupToDrive, driveBackupAvailable, restoreFromDrive } from '@/lib/drive-backup';
+import { driveBackupAvailable, restoreFromDrive } from '@/lib/drive-backup';
 import {
   emailAlertsAvailable,
   loadEmailAlerts,
@@ -15,6 +15,7 @@ import {
   type EmailAlertsState,
 } from '@/lib/email-alerts';
 import { useAccount } from '@/state/account-context';
+import { linkDrive, saveNow, useDriveSync } from '@/state/drive-autosync';
 import { useFamily } from '@/state/family-context';
 import { useReminders } from '@/state/reminders-context';
 import { radius, space, useTheme } from '@/theme';
@@ -117,26 +118,21 @@ export function EmailAlertsCard() {
   );
 }
 
-const LAST_BACKUP_KEY = 'yaadkaro:last-drive-backup';
-
 export function DriveBackupCard() {
   const theme = useTheme();
   const { reminders, replaceAll } = useReminders();
   const family = useFamily();
+  const { account } = useAccount();
+  const sync = useDriveSync();
   const [busy, setBusy] = useState(false);
-  const [last, setLast] = useState<string | null>(null);
 
-  useEffect(() => {
-    AsyncStorage.getItem(LAST_BACKUP_KEY).then(setLast);
-  }, []);
+  const google = account?.provider === 'google';
+  const autoOn = google && sync.linked === account?.email;
 
-  const backup = async () => {
+  const run = async (fn: () => Promise<unknown>) => {
     setBusy(true);
     try {
-      const at = await backupToDrive(reminders, family.members);
-      await AsyncStorage.setItem(LAST_BACKUP_KEY, at);
-      setLast(at);
-      notify(t('drive.backedUp', { n: reminders.length }));
+      await fn();
     } catch (e) {
       notify(message(e));
     } finally {
@@ -144,9 +140,22 @@ export function DriveBackupCard() {
     }
   };
 
-  const restore = async () => {
-    setBusy(true);
-    try {
+  const turnOn = () =>
+    run(async () => {
+      if (!account) return;
+      const lists = { reminders, replaceReminders: replaceAll, family: family.members, replaceFamily: family.replaceAll };
+      const { added } = await linkDrive(lists, account.email, false);
+      notify(added > 0 ? t('drive.linked', { n: added }) : t('drive.autoOn'));
+    });
+
+  const backup = () =>
+    run(async () => {
+      await saveNow(reminders, family.members);
+      notify(t('drive.backedUp', { n: reminders.length }));
+    });
+
+  const restore = () =>
+    run(async () => {
       const data = await restoreFromDrive();
       if (!data) {
         notify(t('drive.noBackup'));
@@ -166,14 +175,17 @@ export function DriveBackupCard() {
           apply,
           t('common.cancel'),
         );
-    } catch (e) {
-      notify(message(e));
-    } finally {
-      setBusy(false);
-    }
-  };
+    });
 
   const unavailable = !driveBackupAvailable ? (Platform.OS === 'web' ? t('drive.soon') : t('drive.nativeSoon')) : null;
+  const status =
+    sync.status === 'saving'
+      ? t('drive.saving')
+      : sync.status === 'pending'
+        ? t('drive.pending')
+        : sync.status === 'error'
+          ? t('drive.error')
+          : t('drive.autoOn');
 
   return (
     <Section title={t('drive.title')}>
@@ -181,15 +193,35 @@ export function DriveBackupCard() {
         <T variant="muted">{t('drive.intro')}</T>
         {unavailable ? (
           <T variant="small">{unavailable}</T>
-        ) : busy ? (
-          <ActivityIndicator color={theme.primary} />
         ) : (
-          <View style={{ gap: space.sm }}>
-            <Button label={t('drive.backup')} icon="cloud-upload" onPress={backup} />
-            <Button label={t('drive.restore')} variant="secondary" icon="cloud-download" onPress={restore} />
-          </View>
+          <>
+            {autoOn ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                <Ionicons
+                  name={sync.status === 'pending' || sync.status === 'error' ? 'cloud-offline' : 'cloud-done'}
+                  size={20}
+                  color={sync.status === 'pending' || sync.status === 'error' ? theme.urgency.week : theme.primary}
+                />
+                <T variant="small" style={{ flex: 1, color: theme.text }}>
+                  {status}
+                </T>
+              </View>
+            ) : !google ? (
+              <T variant="small">{t('drive.autoGoogleOnly')}</T>
+            ) : null}
+            {busy ? (
+              <ActivityIndicator color={theme.primary} />
+            ) : (
+              <View style={{ gap: space.sm }}>
+                {google && !autoOn ? <Button label={t('drive.autoTurnOn')} icon="sync" onPress={turnOn} /> : null}
+                {autoOn && sync.status === 'pending' ? <Button label={t('drive.saveNow')} icon="cloud-upload" onPress={backup} /> : null}
+                {!autoOn ? <Button label={t('drive.backup')} icon="cloud-upload" variant={google ? 'secondary' : 'primary'} onPress={backup} /> : null}
+                <Button label={t('drive.restore')} variant="secondary" icon="cloud-download" onPress={restore} />
+              </View>
+            )}
+          </>
         )}
-        {last ? <T variant="small">{t('drive.lastBackup', { date: formatDay(toDayString(new Date(last)), true) })}</T> : null}
+        {sync.last ? <T variant="small">{t('drive.lastBackup', { date: formatDay(toDayString(new Date(sync.last)), true) })}</T> : null}
       </Card>
     </Section>
   );
