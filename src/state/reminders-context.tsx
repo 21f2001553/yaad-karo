@@ -21,6 +21,8 @@ interface RemindersApi {
   setStatus(id: string, status: Reminder['status']): void;
   addSamples(): void;
   clearAll(): void;
+  /** Replaces everything, used by restore from backup. */
+  replaceAll(list: Reminder[]): void;
   /** Re-plan phone alerts, for example right after permission is granted. */
   resync(): Promise<number>;
 }
@@ -115,6 +117,7 @@ export function RemindersProvider({ children }: { children: ReactNode }) {
         askOnce();
       },
       clearAll: () => mutate(() => []),
+      replaceAll: (list) => mutate(() => list),
       resync: () => syncAlerts(remindersRef.current),
     }),
     [ready, reminders, day, mutate, askOnce],

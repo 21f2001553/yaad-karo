@@ -1,0 +1,21 @@
+name = "yaad-karo-alerts"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# 03:30 UTC is 9:00 AM in India.
+[triggers]
+crons = ["30 3 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "yaad-karo"
+# Filled in by the deploy workflow (scripts/deploy-worker.sh).
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[vars]
+# Comma-separated origins allowed to call the API from the browser.
+ALLOWED_ORIGINS = "https://21f2001553.github.io,http://localhost:8081,http://localhost:8765"
+APP_URL = "https://21f2001553.github.io/yaad-karo/"
+ALERT_FROM_NAME = "Yaad Karo"
+# Secrets (set with `wrangler secret put`): BREVO_API_KEY, ALERT_FROM_EMAIL

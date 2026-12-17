@@ -2,7 +2,9 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Linking, View } from 'react-native';
 
+import { DriveBackupCard, EmailAlertsCard } from '@/components/settings-cloud';
 import { Button, Card, Chip, Screen, Section, T, confirmAction, notify } from '@/components/ui';
+import { REPO_URL } from '@/config';
 import { t } from '@/i18n';
 import {
   getPermission,
@@ -14,8 +16,6 @@ import {
 } from '@/lib/notifications';
 import { useReminders } from '@/state/reminders-context';
 import { space } from '@/theme';
-
-const REPO_URL = 'https://github.com/21f2001553/yaad-karo';
 
 export default function SettingsScreen() {
   const { addSamples, clearAll, resync, reminders } = useReminders();
@@ -66,6 +66,9 @@ export default function SettingsScreen() {
           )}
         </Card>
       </Section>
+
+      <EmailAlertsCard />
+      <DriveBackupCard />
 
       <Section title={t('settings.language')}>
         <Card style={{ gap: space.md }}>

@@ -1,18 +1,26 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router/js-tabs';
+import { useWindowDimensions } from 'react-native';
 
 import { t } from '@/i18n';
 import { useTheme } from '@/theme';
 
 export default function TabsLayout() {
   const theme = useTheme();
+  // On laptops and tablets the tabs move to a sidebar.
+  const wide = useWindowDimensions().width >= 900;
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
+        tabBarPosition: wide ? 'left' : 'bottom',
+        tabBarVariant: wide ? 'material' : 'uikit',
+        tabBarLabelPosition: wide ? 'beside-icon' : 'below-icon',
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.textMuted,
-        tabBarStyle: { backgroundColor: theme.surface, borderTopColor: theme.border },
+        tabBarStyle: wide
+          ? { backgroundColor: theme.surface, borderRightColor: theme.border, minWidth: 220, paddingTop: 24 }
+          : { backgroundColor: theme.surface, borderTopColor: theme.border },
         tabBarLabelStyle: { fontWeight: '600' },
       }}>
       <Tabs.Screen
