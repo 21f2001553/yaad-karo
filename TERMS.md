@@ -43,6 +43,6 @@ To the extent the law allows, the maintainer and contributors are not liable for
 
 ## Law and changes
 
-These terms are governed by the laws of India. If they change, we will update the date above. Open an issue at https://github.com/visist/yaad-karo/issues (mark it "privacy" and leave out personal details), or message the maintainer on LinkedIn at https://www.linkedin.com/in/visist-tallam/. We aim to reply within 7 days and to resolve requests within 30 days.
+These terms are governed by the laws of India. If they change, we will update the date above. Open an issue at https://github.com/21f2001553/yaad-karo/issues (mark it "privacy" and leave out personal details), or message the maintainer on LinkedIn at https://www.linkedin.com/in/visist-tallam/. We aim to reply within 7 days and to resolve requests within 30 days.
 
 _This file is generated from `src/content/legal.ts`; edit it there and run `npm run legal`._
