@@ -150,7 +150,7 @@ Read the [Contributing guide](CONTRIBUTING.md) to get set up in five minutes.
 
 ## Support and connect
 
-Yaad Karo is free and ad-free. If it saves you a late fee, you can [offer a chai](https://21f2001553.github.io/yaad-karo/support) (₹99), a meal, or any amount by UPI at `tallamvisist@upi`.
+Yaad Karo is free and ad-free. If it saves you a late fee, you can [offer a chai](https://21f2001553.github.io/yaad-karo/support) (₹49), a meal (₹149), or any amount by UPI at `tallamvisist@upi`.
 
 Say hello on [LinkedIn](https://www.linkedin.com/in/visist-tallam/).
 
