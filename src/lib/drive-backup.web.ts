@@ -3,7 +3,7 @@
  * short-lived token from Google and talks to Drive directly. Files go in the
  * hidden app-data folder, which only Yaad Karo can see (drive.appdata scope).
  */
-import { DRIVE_SCOPE, dropToken, getToken as getScopedToken, googleSignInAvailable } from './google-auth';
+import { DRIVE_SCOPE, cachedToken, dropToken, getToken as getScopedToken, googleSignInAvailable } from './google-auth';
 import type { FamilyMember } from './family';
 import type { Reminder } from './types';
 import { validMembers, validReminders } from './validate';
@@ -23,13 +23,24 @@ export interface BackupFile {
   family?: FamilyMember[];
 }
 
-function getToken(): Promise<string> {
-  return getScopedToken([DRIVE_SCOPE]);
+/** Thrown by a silent backup when Google needs a tap before it gives a new token. */
+export class NeedsTapError extends Error {
+  constructor() {
+    super('Tap to connect Google Drive again.');
+  }
+}
+
+/** With silent, never opens a Google popup: browsers block popups that no tap started. */
+async function getToken(silent = false): Promise<string> {
+  if (!silent) return getScopedToken([DRIVE_SCOPE]);
+  const token = cachedToken([DRIVE_SCOPE]);
+  if (!token) throw new NeedsTapError();
+  return token;
 }
 
 async function drive(path: string, token: string, init: RequestInit = {}, base = DRIVE): Promise<Response> {
   const res = await fetch(`${base}${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, ...(init.headers ?? {}) } });
-  if (res.status === 401) dropToken([DRIVE_SCOPE]);
+  if (res.status === 401 || res.status === 403) dropToken([DRIVE_SCOPE]);
   if (!res.ok) throw new Error(`Google Drive error (${res.status}). Please try again.`);
   return res;
 }
@@ -42,8 +53,8 @@ async function findFile(token: string): Promise<{ id: string; modifiedTime: stri
 }
 
 /** Saves all reminders to the user's own Drive. Returns the backup time. */
-export async function backupToDrive(reminders: Reminder[], family: FamilyMember[] = []): Promise<string> {
-  const token = await getToken();
+export async function backupToDrive(reminders: Reminder[], family: FamilyMember[] = [], silent = false): Promise<string> {
+  const token = await getToken(silent);
   const data: BackupFile = { app: 'yaad-karo', version: 1, exportedAt: new Date().toISOString(), reminders, family };
   const content = JSON.stringify(data);
   const existing = await findFile(token);
@@ -61,8 +72,8 @@ export async function backupToDrive(reminders: Reminder[], family: FamilyMember[
 }
 
 /** Reads the backup from Drive, or null if there is none yet. */
-export async function restoreFromDrive(): Promise<BackupFile | null> {
-  const token = await getToken();
+export async function restoreFromDrive(silent = false): Promise<BackupFile | null> {
+  const token = await getToken(silent);
   const file = await findFile(token);
   if (!file) return null;
   const res = await drive(`/files/${file.id}?alt=media`, token);
@@ -70,4 +81,13 @@ export async function restoreFromDrive(): Promise<BackupFile | null> {
   if (data?.app !== 'yaad-karo' || !Array.isArray(data.reminders)) throw new Error('The backup file is not a Yaad Karo backup.');
   // Only well-formed entries are restored.
   return { ...data, reminders: validReminders(data.reminders), family: validMembers(data.family) };
+}
+
+/** Deletes the backup file from the person's Drive. Returns false if there was none. */
+export async function deleteDriveBackup(): Promise<boolean> {
+  const token = await getToken();
+  const file = await findFile(token);
+  if (!file) return false;
+  await drive(`/files/${file.id}`, token, { method: 'DELETE' });
+  return true;
 }

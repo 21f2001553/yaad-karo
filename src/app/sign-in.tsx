@@ -10,9 +10,12 @@ import { LegalLinks } from '@/components/legal-links';
 import { Button, Screen, T, notify, type IconName } from '@/components/ui';
 import { t } from '@/i18n';
 import { emailCodeAvailable } from '@/lib/email-code';
+import { driveBackupAvailable } from '@/lib/drive-backup';
 import { googleSignInAvailable } from '@/lib/google-auth';
 import { firstName, useAccount } from '@/state/account-context';
+import { linkDrive } from '@/state/drive-autosync';
 import { useFamily } from '@/state/family-context';
+import { useReminders } from '@/state/reminders-context';
 import { radius, space, useTheme } from '@/theme';
 
 const PROMISES: { icon: IconName; key: 'signin.private1' | 'signin.private2' | 'signin.private3' }[] = [
@@ -30,6 +33,7 @@ export default function SignInScreen() {
   const theme = useTheme();
   const { account, signIn, signInWithEmail, skip } = useAccount();
   const family = useFamily();
+  const { reminders, replaceAll } = useReminders();
   const [busy, setBusy] = useState(false);
   const [withEmail, setWithEmail] = useState(false);
   const [name, setName] = useState('');
@@ -45,9 +49,9 @@ export default function SignInScreen() {
     fn();
   };
 
-  const welcome = (who: string) => {
-    if (family.members.length === 0) family.add(who, 'self');
-    notify(t('signin.welcome', { name: who }));
+  const welcome = (who: string, familyCount = family.members.length, restored = 0) => {
+    if (familyCount === 0) family.add(who, 'self');
+    notify(t('signin.welcome', { name: who }) + (restored > 0 ? ' ' + t('drive.linked', { n: restored }) : ''));
     close();
   };
 
@@ -55,8 +59,21 @@ export default function SignInScreen() {
     setBusy(true);
     try {
       const a = await signIn();
+      // Join this browser with the person's Drive backup and keep it in sync from now on.
+      let familyCount = family.members.length;
+      let restored = 0;
+      if (driveBackupAvailable) {
+        try {
+          const lists = { reminders, replaceReminders: replaceAll, family: family.members, replaceFamily: family.replaceAll };
+          const linked = await linkDrive(lists, a.email, true);
+          familyCount = linked.family;
+          restored = linked.added;
+        } catch {
+          // Drive was not allowed or could not be reached; sign-in still works and Settings offers it again.
+        }
+      }
       // The signed-in person becomes "Me" in the family list if it is empty.
-      welcome(firstName(a) ?? a.name);
+      welcome(firstName(a) ?? a.name, familyCount, restored);
     } catch (e) {
       notify(e instanceof Error ? e.message : String(e));
     } finally {

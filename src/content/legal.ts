@@ -40,7 +40,7 @@ export const PRIVACY: LegalDoc = {
     {
       title: 'Data that stays on your device',
       body: [
-        'Reminders (title, category, due date, repeat, alert days, person, and optional amount, provider, notes and the auto-debit bank label you type, such as "HDFC savings"), family members (name, relation, colour, and optional email and phone), and your profile if you sign in. Clearing the app data or your browser storage, or using Settings > Delete all reminders, removes it.',
+        'Reminders (title, category, due date, repeat, alert days, person, and optional amount, provider, notes and the auto-debit bank label you type, such as "HDFC savings"), family members (name, relation, colour, and optional email and phone), and your profile if you sign in. Clearing the app data or your browser storage, or using Settings > Delete all reminders, Reset app or Delete my account, removes it. A photo you choose for your profile is shrunk and kept on this device only.',
       ],
     },
     {
@@ -78,7 +78,7 @@ export const PRIVACY: LegalDoc = {
     {
       title: 'Google sign-in and Google Drive backup (optional)',
       body: [
-        'Sign-in happens in your browser with Google. Google shares your name, email address and profile photo with the app; they are kept on your device only. Backups are saved to a hidden app folder in your own Google Drive (the drive.appdata permission), which lets Yaad Karo see only its own backup file and none of your other files. Our servers never receive your Google data or tokens.',
+        'Sign-in happens in your browser with Google. Google shares your name, email address and profile photo with the app; they are kept on your device only. Backups are saved to a hidden app folder in your own Google Drive (the drive.appdata permission), which lets Yaad Karo see only its own backup file and none of your other files. When you sign in with Google, the same popup asks for this folder and, if you allow it, the app backs up automatically a few seconds after each change; you can untick Drive in that popup and back up by hand instead. Our servers never receive your Google data or tokens.',
         'Yaad Karo\'s use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. You can remove access at any time at myaccount.google.com/permissions.',
       ],
     },
@@ -107,7 +107,7 @@ export const PRIVACY: LegalDoc = {
     {
       title: 'Your rights',
       body: [
-        'Under India\'s Digital Personal Data Protection Act, 2023 you can ask to see, correct or erase your data, withdraw consent at any time, nominate someone to act for you, and raise a grievance. Most of this you can do yourself in the app: turn off email alerts, sign out, or delete all data. For anything else, contact us.',
+        'Under India\'s Digital Personal Data Protection Act, 2023 you can ask to see, correct or erase your data, withdraw consent at any time, nominate someone to act for you, and raise a grievance. Most of this you can do yourself in the app, under Settings: edit your name and photo, turn off email alerts, reset the app, sign out, or use Delete my account, which removes your data on this device, your Google Drive backup and your email alerts at once. For anything else, contact us.',
       ],
     },
     {
