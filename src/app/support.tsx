@@ -29,7 +29,8 @@ export default function SupportScreen() {
   const [custom, setCustom] = useState('');
   const option = SUPPORT_OPTIONS.find((o) => o.id === choice)!;
   const amount = choice === 'custom' ? parseAmount(custom) : (option.amount ?? null);
-  const link = upiLink(amount, choice === 'meal' ? 'A meal for Yaad Karo' : 'Chai for Yaad Karo');
+  const link = upiLink(choice === 'meal' ? 'A meal for Yaad Karo' : 'Chai for Yaad Karo');
+  const phone = Platform.OS !== 'web' || /Android|iPhone|iPad/i.test(globalThis.navigator?.userAgent ?? '');
   const badCustom = choice === 'custom' && custom.trim() !== '' && amount === null;
 
   const pay = () => {
@@ -94,12 +95,9 @@ export default function SupportScreen() {
       </View>
 
       <Card style={{ gap: space.md, marginTop: space.lg, alignItems: wide ? 'center' : 'stretch' }}>
-        <Button
-          label={amount ? t('support.pay', { amount: amount.toLocaleString('en-IN') }) : t('support.payAny')}
-          icon="wallet"
-          onPress={pay}
-          style={{ backgroundColor: theme.accent, alignSelf: wide ? 'center' : 'stretch' }}
-        />
+        <T style={{ textAlign: 'center', fontFamily: fonts.semibold }}>
+          {amount ? t('support.how', { amount: amount.toLocaleString('en-IN') }) : t('support.howAny')}
+        </T>
         {Platform.OS === 'web' ? (
           <View style={{ alignItems: 'center', gap: space.sm }}>
             <QrCode value={link} size={200} />
@@ -110,8 +108,18 @@ export default function SupportScreen() {
         ) : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, flexWrap: 'wrap' }}>
           <T style={{ fontFamily: fonts.semibold }}>{t('support.upiId', { id: UPI_ID })}</T>
-          {Platform.OS === 'web' ? <Button label={t('support.copy')} icon="copy-outline" variant="ghost" onPress={() => copy(UPI_ID)} /> : null}
         </View>
+        <View style={{ gap: space.sm, alignSelf: wide ? 'center' : 'stretch' }}>
+          {Platform.OS === 'web' ? (
+            <Button label={t('support.copy')} icon="copy-outline" onPress={() => copy(UPI_ID)} style={{ backgroundColor: theme.accent }} />
+          ) : null}
+          {phone ? <Button label={t('support.openApp')} icon="wallet" variant="secondary" onPress={pay} /> : null}
+        </View>
+        {phone ? (
+          <T variant="small" style={{ textAlign: 'center' }}>
+            {t('support.phoneTip')}
+          </T>
+        ) : null}
         <T variant="small" style={{ textAlign: 'center' }}>
           {t('support.note')}
         </T>

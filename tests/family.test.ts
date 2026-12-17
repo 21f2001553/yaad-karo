@@ -55,8 +55,9 @@ test('UPI links carry the amount and note', async () => {
   assert.equal(parseAmount('₹1,500'), 1500);
   assert.equal(parseAmount('abc'), null);
   assert.equal(parseAmount('0'), null);
-  assert.equal(upiLink(99), 'upi://pay?pa=tallamvisist%40upi&pn=Yaad%20Karo&am=99.00&cu=INR&tn=Chai%20for%20Yaad%20Karo');
-  assert.ok(!upiLink(null).includes('am='));
+  assert.equal(upiLink(), 'upi://pay?pa=tallamvisist%40upi&pn=Tallam%20Visist&cu=INR&tn=Chai%20for%20Yaad%20Karo');
+  // A pre-filled amount to a personal UPI ID gets declined by UPI apps.
+  assert.ok(!upiLink('A meal').includes('am='));
 });
 
 test('backups are validated before restore', async () => {
