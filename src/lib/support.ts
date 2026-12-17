@@ -4,7 +4,7 @@
  */
 export const UPI_ID = 'tallamvisist@upi';
 /** The name the bank shows for this UPI ID. A different name here makes UPI apps flag the payment. */
-export const UPI_NAME = 'Tallam Visist';
+export const UPI_NAME = 'Tallam  Visist';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/visist-tallam/';
 
 export interface SupportOption {
@@ -26,11 +26,11 @@ export function parseAmount(input: string): number | null {
 }
 
 /**
- * A plain UPI link (NPCI "upi://pay") to a personal UPI ID. It carries no
- * amount: UPI apps decline links or QR codes that fill in an amount for a
- * personal (non-merchant) ID "for security reasons", so the person types it.
+ * A plain UPI link (NPCI "upi://pay") to a personal UPI ID, in the same shape
+ * as the QR the bank app makes: only the UPI ID and the bank's name for it.
+ * UPI apps decline links that add an amount, currency or note for a personal
+ * (non-merchant) ID "for security reasons", so the person types the amount.
  */
-export function upiLink(note = 'Chai for Yaad Karo'): string {
-  const params = [`pa=${encodeURIComponent(UPI_ID)}`, `pn=${encodeURIComponent(UPI_NAME)}`, 'cu=INR', `tn=${encodeURIComponent(note)}`];
-  return `upi://pay?${params.join('&')}`;
+export function upiLink(): string {
+  return `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(UPI_NAME)}`;
 }

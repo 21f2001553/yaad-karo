@@ -29,7 +29,7 @@ export default function SupportScreen() {
   const [custom, setCustom] = useState('');
   const option = SUPPORT_OPTIONS.find((o) => o.id === choice)!;
   const amount = choice === 'custom' ? parseAmount(custom) : (option.amount ?? null);
-  const link = upiLink(choice === 'meal' ? 'A meal for Yaad Karo' : 'Chai for Yaad Karo');
+  const link = upiLink();
   const phone = Platform.OS !== 'web' || /Android|iPhone|iPad/i.test(globalThis.navigator?.userAgent ?? '');
   const badCustom = choice === 'custom' && custom.trim() !== '' && amount === null;
 
