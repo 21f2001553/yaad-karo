@@ -15,4 +15,10 @@ fi
 if [ "${SPA_FALLBACK:-1}" = "1" ]; then
   cp dist/index.html dist/404.html
 fi
+# Every public page gets its own copy too, so links such as /privacy answer
+# 200 instead of the 404 fallback (link previews, search engines and Google's
+# OAuth review all need a real 200 for the Privacy Policy and Terms).
+for route in calendar family settings about features join premium support privacy terms acknowledgements sign-in; do
+  cp dist/index.html "dist/$route.html"
+done
 touch dist/.nojekyll
