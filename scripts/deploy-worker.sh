@@ -14,14 +14,19 @@ field() { node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const
 fail() { echo "::error::$1"; exit 1; }
 
 # 1. Check the token and account up front, with a clear message for each problem.
-[ "$(cf "$API/user/tokens/verify" | field 'j.success')" = "true" ] ||
-  fail "Cloudflare rejected CLOUDFLARE_API_TOKEN. Create a new token and update the secret."
-ACCOUNT_OK="$(cf "$API/accounts/$CLOUDFLARE_ACCOUNT_ID" | field 'j.success')"
-[ "$ACCOUNT_OK" = "true" ] ||
-  fail "The token can't see account CLOUDFLARE_ACCOUNT_ID. Check the account ID (Cloudflare dashboard > Account home > ⋯ > Copy account ID) and that the token's Account Resources include this account."
+errors() { field '(j.errors||[]).map(e=>e.code+": "+e.message).join("; ")'; }
+VERIFY="$(cf "$API/user/tokens/verify")"
+[ "$(printf '%s' "$VERIFY" | field 'j.success')" = "true" ] ||
+  fail "Cloudflare rejected CLOUDFLARE_API_TOKEN ($(printf '%s' "$VERIFY" | errors)). Create a new token and update the secret."
+echo "Account ID has ${#CLOUDFLARE_ACCOUNT_ID} characters (should be 32)."
 D1_LIST="$(cf "$API/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database?name=$DB_NAME")"
-[ "$(printf '%s' "$D1_LIST" | field 'j.success')" = "true" ] ||
-  fail "The token has no D1 permission. Edit the token and add: Account > D1 > Edit."
+if [ "$(printf '%s' "$D1_LIST" | field 'j.success')" != "true" ]; then
+  echo "Cloudflare said: $(printf '%s' "$D1_LIST" | errors)"
+  echo "Accounts this token can see:"
+  cf "$API/accounts?per_page=50" | field '(j.result||[]).map(a=>"  - "+a.name+" (ID ends in "+a.id.slice(-4)+")").join("\n")' || true
+  echo
+  fail "Can't use D1 in account CLOUDFLARE_ACCOUNT_ID (ID ends in ${CLOUDFLARE_ACCOUNT_ID: -4}). Either the account ID is wrong, or the token lacks Account > D1 > Edit for that account."
+fi
 
 # 2. Find or create the database.
 ID="$(printf '%s' "$D1_LIST" | field "(j.result.find(d=>d.name==='$DB_NAME')||{}).uuid")"
