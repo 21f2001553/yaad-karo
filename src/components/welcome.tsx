@@ -204,6 +204,10 @@ export function Welcome({ onSample }: { onSample: () => void }) {
           <Pressable onPress={() => router.push('/about')} style={styles.footerLink} accessibilityRole="link">
             <T style={{ color: '#fff', fontWeight: '700' }}>{t('welcome.learnMore')}</T>
           </Pressable>
+          <Pressable onPress={() => router.push('/features')} style={styles.footerLink} accessibilityRole="link">
+            <Ionicons name="sparkles" size={16} color="#fff" />
+            <T style={{ color: '#fff', fontWeight: '700' }}>{t('features.nav')}</T>
+          </Pressable>
           <Pressable onPress={() => router.push('/support')} style={styles.footerLink} accessibilityRole="link">
             <Ionicons name="cafe" size={16} color="#fff" />
             <T style={{ color: '#fff', fontWeight: '700' }}>{t('support.nav')}</T>

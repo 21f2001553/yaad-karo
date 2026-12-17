@@ -53,6 +53,10 @@ export function Sidebar({ state, descriptors, emitter, navigateToTab }: BottomTa
 
       <View style={{ flex: 1 }} />
 
+      <Pressable onPress={() => router.push('/features')} style={styles.item} accessibilityRole="link">
+        <Ionicons name="sparkles-outline" size={20} color={theme.textMuted} />
+        <Text style={[styles.label, { color: theme.text }]}>{t('features.nav')}</Text>
+      </Pressable>
       <Pressable onPress={() => router.push('/about')} style={styles.item} accessibilityRole="link">
         <Ionicons name="information-circle-outline" size={20} color={theme.textMuted} />
         <Text style={[styles.label, { color: theme.text }]}>{t('tab.about')}</Text>
