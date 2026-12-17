@@ -51,5 +51,9 @@ if [ -n "${BREVO_API_KEY:-}" ]; then printf '%s' "$BREVO_API_KEY" | npx wrangler
 if [ -n "${ALERT_FROM_EMAIL:-}" ]; then printf '%s' "$ALERT_FROM_EMAIL" | npx wrangler secret put ALERT_FROM_EMAIL; fi
 
 echo "Email alerts API: $URL"
-sleep 5
-curl -fsS "$URL/api/health" && echo
+# A brand-new workers.dev address can take a few minutes to start answering.
+for i in 1 2 3 4 5 6; do
+  if curl -fsS "$URL/api/health"; then echo; exit 0; fi
+  sleep 20
+done
+echo "::warning::$URL is deployed but not answering yet. New workers.dev addresses can take a few minutes."
