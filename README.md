@@ -34,11 +34,15 @@ Insurance premiums, driving licence, PUC, FASTag, mobile recharges, credit card 
 
 | | |
 | --- | --- |
-| **Made for Indian homes** | 17 categories with smart defaults: insurance, vehicle, licences, cards, recharges and bills, OTT and subscriptions, loans and EMIs, school and college fees, taxes, kitchen and gas, warranties, medicines, check-ups, groceries, pets, home and custom. PUC every 6 months, recharge every 28 days, EMI monthly, gas cylinder every 45 days, ITR yearly |
+| **Made for Indian homes** | 18 categories with smart defaults: insurance, vehicle, warranties, recharges and bills, OTT and subscriptions, loans and EMIs, licences, cards, school and college fees, taxes, kitchen and gas, birthdays and anniversaries, medicines, check-ups, groceries, pets, home and custom. PUC every 6 months, recharge every 28 days, EMI monthly, gas cylinder every 45 days, ITR yearly |
 | **Any rhythm** | Once, daily, every 3 days, weekly, every 2 weeks, monthly, quarterly, every 6 months, yearly. Tap **Renewed** and it rolls to the next date |
 | **Reminders that nudge** | Phone alerts at 9:00 AM on the days you pick (30, 7, 1 days before, on the day) and a daily nudge when overdue |
 | **Free email alerts** | One daily email on alert days, even when the app is closed. Opt-in, confirmed, one-click unsubscribe |
-| **The whole family** | Add parents, spouse, kids, pets, vehicles and your home, with their email and phone. Filter Home by person and invite them on WhatsApp or email |
+| **The whole family** | Add parents, spouse, kids, pets, vehicles and your home, with their email and phone. Filter Home by person |
+| **Shared family list** | Invite your spouse or parents with a link on WhatsApp or email. Everyone sees and edits the same list, synced within about 30 seconds. End-to-end encrypted (AES-256-GCM): the key stays in the invite link's `#` part, so the server stores only ciphertext |
+| **Google Calendar and more** | Add any reminder to Google Calendar in one tap, or download one `.ics` file with repeats and 9 AM alarms for Google, Apple or Outlook Calendar |
+| **English, हिन्दी, తెలుగు** | The whole app in Hindi or Telugu. Switch from the sidebar, the welcome page or Settings |
+| **Yearly spend** | What the next 12 months will cost, by month and by category |
 | **Sign in with Google or an email code** | Optional. Puts your name on the app and fills in your email. Family members' emails are verified with a 6-digit code |
 | **WhatsApp reminders (Premium, coming soon)** | Daily, every 3 days, weekly, monthly or quarterly on WhatsApp. Join the waitlist in the app |
 | **Your own storage** | One-tap backup to a private folder in your own Google Drive, and restore on any browser |
@@ -125,18 +129,17 @@ To run the Worker locally: `cd worker && npm install && npx wrangler d1 migratio
 
 ## Roadmap
 
-- **Family sharing:** invite your spouse or parents by Gmail and phone (verified with a WhatsApp code), so everyone sees the same list and gets their own alerts
-- **WhatsApp reminders** on the rhythm you choose
-- Android APK and iOS app, with Google sign-in and Drive backup on the phone
-- Hindi and Telugu
-- Scan a policy or bill to fill in the date
+- **Android APK and iOS app**, with phone alerts, Google sign-in, Drive backup and home-screen widgets
+- **Desktop apps** for Windows, macOS and Linux
+- **Smart scan:** photograph a policy or bill and the date fills in, read on the device
+- **WhatsApp reminders** (Premium) on the rhythm you choose
 
 ## Contributing
 
-Yaad Karo is in its **early, first-version stage**, and contributions are very welcome. Phone apps (Android and iOS), desktop apps (Windows, macOS, Linux), family sharing and more languages are next on the [roadmap](CONTRIBUTING.md#roadmap-where-you-can-help-next). You can:
+Yaad Karo is in its **early, first-version stage**, and contributions are very welcome. Phone apps (Android and iOS), desktop apps (Windows, macOS, Linux) and smart scan are next on the [roadmap](CONTRIBUTING.md#roadmap-where-you-can-help-next). You can:
 
 - **Report a bug or suggest a feature** in [Issues](https://github.com/21f2001553/yaad-karo/issues)
-- **Translate** it to Hindi, Telugu or your language ([how](CONTRIBUTING.md#translations))
+- **Translate** it to Tamil, Kannada, Marathi, Bengali or your language, or polish the Hindi and Telugu ([how](CONTRIBUTING.md#translations))
 - **Suggest categories** and renewal rules for Indian paperwork
 - **Improve the design** or accessibility
 - **Write code:** pick a `good first issue` and open a pull request

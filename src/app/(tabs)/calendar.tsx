@@ -2,7 +2,9 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { CalendarConnect } from '@/components/calendar-connect';
 import { AddFab } from '@/components/fab';
+import { SpendSummary } from '@/components/spend-summary';
 import { MonthGrid, monthOf, type MonthRef } from '@/components/month-grid';
 import { ReminderCard } from '@/components/reminder-card';
 import { Button, Card, Chip, Screen, Section, T } from '@/components/ui';
@@ -74,6 +76,14 @@ export default function CalendarScreen() {
               onPress={() => router.push({ pathname: '/reminder/new', params: { date: selected } })}
             />
           ) : null}
+        </Section>
+
+        <Section title={t('spend.title')}>
+          <SpendSummary reminders={reminders} today={today} />
+        </Section>
+
+        <Section title={t('cal.section')}>
+          <CalendarConnect />
         </Section>
       </Screen>
       <AddFab date={selected} />

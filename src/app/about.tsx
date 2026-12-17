@@ -26,16 +26,21 @@ const FEATURES: { icon: IconName; key: StringKey }[] = [
   { icon: 'calendar', key: 'about.feat6' },
   { icon: 'logo-whatsapp', key: 'about.feat7' },
   { icon: 'cloud-upload', key: 'about.feat8' },
+  { icon: 'people-circle', key: 'about.feat9' },
+  { icon: 'calendar-number', key: 'about.feat10' },
+  { icon: 'language', key: 'about.feat11' },
+  { icon: 'pie-chart', key: 'about.feat12' },
 ];
 
 const PRIVACY: { icon: IconName; key: StringKey }[] = [
   { icon: 'phone-portrait-outline', key: 'about.privacy1' },
   { icon: 'mail-outline', key: 'about.privacy2' },
   { icon: 'cloud-done-outline', key: 'about.privacy3' },
+  { icon: 'lock-closed-outline', key: 'about.privacy5' },
   { icon: 'logo-google', key: 'about.privacy4' },
 ];
 
-const ROADMAP: StringKey[] = ['about.road1', 'about.road7', 'about.road6', 'about.road3', 'about.road2', 'about.road4'];
+const ROADMAP: StringKey[] = ['about.road1', 'about.road7', 'about.road4', 'about.road3'];
 
 export default function AboutScreen() {
   const theme = useTheme();

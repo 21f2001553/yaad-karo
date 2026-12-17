@@ -10,6 +10,7 @@ import type { CategoryId } from '@/lib/types';
 import { firstName, useAccount } from '@/state/account-context';
 import { fonts, radius, space, useTheme } from '@/theme';
 import { Avatar, GoogleButton, Wordmark } from './brand';
+import { LanguageSwitch } from './language-switch';
 import { LegalLinks } from './legal-links';
 import { Button, CategoryIcon, T, type IconName } from './ui';
 
@@ -37,8 +38,8 @@ const QUICK: CategoryId[] = [
   'loans',
   'documents',
   'education',
-  'taxes',
   'kitchen',
+  'occasions',
   'medicines',
   'custom',
 ];
@@ -96,7 +97,12 @@ export function Welcome({ onSample }: { onSample: () => void }) {
       <View style={[styles.hero, { backgroundColor: theme.hero, borderColor: theme.border, flexDirection: wide ? 'row' : 'column' }]}>
         <View style={[styles.glow, { backgroundColor: theme.accent }]} />
         <View style={{ flex: wide ? 1.1 : undefined, gap: space.lg }}>
-          {width < 900 ? <Wordmark size={26} /> : null}
+          {width < 900 ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: space.sm }}>
+              <Wordmark size={26} />
+              <LanguageSwitch />
+            </View>
+          ) : null}
           <T style={[styles.headline, { color: theme.text, fontSize: width >= 700 ? 36 : 29, lineHeight: width >= 700 ? 44 : 36 }]}>
             {t('welcome.headline')}
           </T>

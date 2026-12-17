@@ -23,6 +23,8 @@ export interface FamilyMember {
   relation: Relation;
   color: string;
   createdAt: string;
+  /** Last change, used to merge a shared family list. Older data may not have it. */
+  updatedAt?: string;
   /** Optional contact details, kept on this device, for invites and (later) their own alerts. */
   email?: string;
   phone?: string;

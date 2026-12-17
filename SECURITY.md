@@ -10,6 +10,7 @@ Include what you found, how to reproduce it and the impact you expect. We aim to
 
 - **Data stays on the device.** Reminders, family lists and profiles are stored locally. There is no central database of users' reminders.
 - **Minimal server data.** The optional email-alerts service stores only an email address and the title, person, due date and alert days of active reminders. Turning alerts off deletes them.
+- **Shared family lists.** Encrypted in the browser with AES-256-GCM before upload. The secret lives only in the invite link's `#` fragment (never sent to servers, and removed from the address bar after opening). From it the app derives two separate keys: one encrypts, the other is the access password, of which the server stores only a SHA-256 hash and compares in constant time. Writes are versioned so two devices can't overwrite each other.
 - **Codes.** Email codes are 6 random digits, stored only as a SHA-256 hash, expire in 10 minutes, and allow 5 tries.
 - **Abuse limits.** The public endpoints are rate-limited per network (hashed), per email address and overall, so they can't be used to flood inboxes or exhaust the email quota.
 - **Scanner-safe links.** Confirmation and unsubscribe links in emails open a page with a button. Automatic link scanners can't confirm or cancel anything.

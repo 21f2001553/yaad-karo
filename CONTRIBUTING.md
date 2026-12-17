@@ -12,11 +12,11 @@ Yaad Karo is in its **early, first-version stage**: a working website with phone
 | --- | --- |
 | **Phone apps** | Android APK and iOS app from the same Expo codebase: phone alerts, Google sign-in and Drive backup on mobile |
 | **Desktop apps** | Windows, macOS and Linux apps (for example with Electron or Tauri), with system notifications |
-| **Family sharing** | One family list shared through the parent's own Google Drive, with each member signing in with their Gmail |
-| **Languages** | Hindi and Telugu first, then Tamil, Kannada, Marathi, Bengali and more |
+| **Languages** | Hindi and Telugu are in. Next: Tamil, Kannada, Marathi, Bengali and more (copy `src/i18n/hi.ts`) |
+| **Family sharing on phones** | The encrypted family list works on the website; bring it to the phone app (needs Web Crypto on Hermes) |
 | **Smart add** | Scan a policy, bill or receipt and fill in the date automatically, on the device |
 | **Premium** | WhatsApp reminders on your chosen rhythm (daily, every 3 days, weekly, monthly, quarterly) |
-| **Integrations** | Add to Google Calendar, export to `.ics`, home-screen widgets |
+| **Integrations** | Home-screen widgets, a live calendar subscription feed |
 | **Accessibility** | Screen-reader polish, larger text, high-contrast mode |
 
 Have another idea? [Open an issue](https://github.com/21f2001553/yaad-karo/issues/new?labels=idea). We read every one.
@@ -26,7 +26,7 @@ Have another idea? [Open an issue](https://github.com/21f2001553/yaad-karo/issue
 | You like... | You can... |
 | --- | --- |
 | Using the app | [Report a bug](https://github.com/21f2001553/yaad-karo/issues/new?labels=bug) or [suggest a feature](https://github.com/21f2001553/yaad-karo/issues/new?labels=idea) |
-| Languages | Translate the app to Hindi, Telugu, Tamil, Kannada, Marathi, Bengali or your language ([how](#translations)) |
+| Languages | Translate the app to Tamil, Kannada, Marathi, Bengali or your language, or improve the Hindi and Telugu ([how](#translations)) |
 | Indian paperwork | Suggest categories and defaults: renewal cycles, documents, government deadlines |
 | Design | Improve screens, icons, illustrations or accessibility |
 | Code | Pick an issue labelled `good first issue` or `help wanted` and open a pull request |
@@ -67,9 +67,11 @@ The email-alerts service lives in `worker/` (Cloudflare Workers). See the README
 
 Every string on screen is in `src/i18n/en.ts`. To add a language:
 
-1. Copy `src/i18n/en.ts` to `src/i18n/hi.ts` (or `te.ts`, `ta.ts`...).
-2. Translate the values. Keep the keys and the `{placeholders}` exactly as they are.
-3. Register it in `src/i18n/index.ts` and open a pull request.
+1. Copy `src/i18n/hi.ts` to a new file such as `src/i18n/ta.ts`, and rename the export.
+2. Translate the values from `en.ts`. Keep the keys and the `{placeholders}` exactly as they are.
+3. Register it in `src/i18n/index.ts` (`LOCALES`, `dictionaries` and the month and weekday names) and open a pull request.
+
+Hindi (`hi.ts`) and Telugu (`te.ts`) are already in. Native speakers, please suggest better wording.
 
 Partial translations are welcome: untranslated keys fall back to English.
 

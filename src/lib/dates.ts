@@ -92,6 +92,13 @@ const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const monthNames = MONTHS_LONG;
 export const weekdayNames = WEEKDAYS_SHORT;
 
+/** Switches month and weekday names for the app language. The arrays change in place. */
+export function setDateNames(long: string[], short: string[], weekdays: string[]) {
+  MONTHS_LONG.splice(0, 12, ...long);
+  MONTHS_SHORT.splice(0, 12, ...short);
+  WEEKDAYS_SHORT.splice(0, 7, ...weekdays);
+}
+
 /** "17 Dec 2026", the way dates are usually written in India. */
 export function formatDay(day: string, withWeekday = false): string {
   const d = parseDay(day);

@@ -15,6 +15,8 @@ import { configureNotifications, onNotificationOpened } from '@/lib/notification
 import { AccountProvider } from '@/state/account-context';
 import { EmailAlertsSync } from '@/state/email-alerts-sync';
 import { FamilyProvider } from '@/state/family-context';
+import { FamilyShareProvider } from '@/state/family-share';
+import { LocaleProvider, useLocale } from '@/state/locale-context';
 import { RemindersProvider } from '@/state/reminders-context';
 import { useTheme } from '@/theme';
 
@@ -22,6 +24,15 @@ import { useTheme } from '@/theme';
 export const unstable_settings = { initialRouteName: '(tabs)' };
 
 export default function RootLayout() {
+  return (
+    <LocaleProvider>
+      <AppShell />
+    </LocaleProvider>
+  );
+}
+
+function AppShell() {
+  const { locale } = useLocale();
   const scheme = useColorScheme();
   const theme = useTheme();
   // Headings use Poppins; text falls back to the system font while it loads.
@@ -52,16 +63,18 @@ export default function RootLayout() {
         <AccountProvider>
           <FamilyProvider>
             <RemindersProvider>
+              <FamilyShareProvider>
               <EmailAlertsSync />
               <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-              <Stack screenOptions={{ headerShadowVisible: false, headerStyle: { backgroundColor: theme.background } }}>
+              <Stack key={locale} screenOptions={{ headerShadowVisible: false, headerStyle: { backgroundColor: theme.background } }}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 <Stack.Screen name="reminder/new" options={{ title: t('form.newTitle'), presentation: 'modal' }} />
                 <Stack.Screen name="reminder/[id]" options={{ title: '' }} />
                 <Stack.Screen name="reminder/edit/[id]" options={{ title: t('form.editTitle'), presentation: 'modal' }} />
                 <Stack.Screen name="family/[id]" options={{ title: '' }} />
                 <Stack.Screen name="about" options={{ title: t('tab.about') }} />
-                <Stack.Screen name="features" options={{ title: t('features.title') }} />
+                <Stack.Screen name="features" options={{ title: t('features.nav') }} />
+                <Stack.Screen name="join" options={{ title: t('share.joinTitle') }} />
                 <Stack.Screen name="premium" options={{ title: t('premium.badge') }} />
                 <Stack.Screen name="support" options={{ title: t('support.nav') }} />
                 <Stack.Screen name="privacy" options={{ title: t('legal.privacy') }} />
@@ -69,6 +82,7 @@ export default function RootLayout() {
                 <Stack.Screen name="acknowledgements" options={{ title: t('legal.acks') }} />
                 <Stack.Screen name="sign-in" options={{ headerShown: false, presentation: 'modal' }} />
               </Stack>
+              </FamilyShareProvider>
             </RemindersProvider>
           </FamilyProvider>
         </AccountProvider>

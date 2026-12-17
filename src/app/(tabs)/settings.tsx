@@ -8,7 +8,7 @@ import { DriveBackupCard, EmailAlertsCard } from '@/components/settings-cloud';
 import { Button, Card, Chip, Screen, Section, T, confirmAction, notify } from '@/components/ui';
 import { REPO_URL } from '@/config';
 import { LINKEDIN_URL } from '@/lib/support';
-import { t } from '@/i18n';
+import { LOCALES, t } from '@/i18n';
 import {
   getPermission,
   notificationsSupported,
@@ -19,11 +19,13 @@ import {
 } from '@/lib/notifications';
 import { useAccount } from '@/state/account-context';
 import { useFamily } from '@/state/family-context';
+import { useLocale } from '@/state/locale-context';
 import { useReminders } from '@/state/reminders-context';
 import { useAddSamples } from '@/state/use-samples';
 import { space } from '@/theme';
 
 export default function SettingsScreen() {
+  const { locale, change } = useLocale();
   const { clearAll, resync, reminders } = useReminders();
   const addSamples = useAddSamples();
   const { account, signOut } = useAccount();
@@ -117,11 +119,11 @@ export default function SettingsScreen() {
       <Section title={t('settings.language')}>
         <Card style={{ gap: space.md }}>
           <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
-            <Chip label="English" selected />
-            <Chip label="हिन्दी" disabled />
-            <Chip label="తెలుగు" disabled />
+            {LOCALES.map((l) => (
+              <Chip key={l.id} label={l.label} selected={locale === l.id} onPress={() => change(l.id)} />
+            ))}
           </View>
-          <T variant="small">{t('settings.language.soon')}</T>
+          <T variant="small">{t('settings.language.body')}</T>
         </Card>
       </Section>
 
