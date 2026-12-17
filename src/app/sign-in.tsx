@@ -75,7 +75,9 @@ export default function SignInScreen() {
         </Pressable>
       </View>
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <Wordmark size={30} />
+        <Pressable onPress={() => router.navigate('/')} accessibilityRole="link" accessibilityLabel={t('tab.home')} style={{ alignSelf: 'flex-start' }}>
+          <Wordmark size={30} />
+        </Pressable>
         <View style={{ gap: space.sm }}>
           <T variant="title" style={{ fontSize: 26 }}>
             {t('signin.title')}

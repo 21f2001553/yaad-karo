@@ -28,7 +28,13 @@ export function Sidebar({ state, descriptors, emitter, navigateToTab }: BottomTa
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left']} style={[styles.bar, { backgroundColor: theme.surface, borderRightColor: theme.border }]}>
-      <Wordmark size={22} style={{ marginBottom: space.lg, paddingHorizontal: space.sm }} />
+      <Pressable
+        onPress={() => router.navigate('/')}
+        accessibilityRole="link"
+        accessibilityLabel={t('tab.home')}
+        style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1, alignSelf: 'flex-start' })}>
+        <Wordmark size={22} style={{ marginBottom: space.lg, paddingHorizontal: space.sm }} />
+      </Pressable>
       <View style={{ paddingHorizontal: space.sm, marginBottom: space.lg }}>
         <DisplayControls />
       </View>
