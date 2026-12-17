@@ -14,6 +14,8 @@ import {
   unsubscribe,
   type EmailAlertsState,
 } from '@/lib/email-alerts';
+import { useAccount } from '@/state/account-context';
+import { useFamily } from '@/state/family-context';
 import { useReminders } from '@/state/reminders-context';
 import { radius, space, useTheme } from '@/theme';
 import { Button, Card, Section, T, confirmAction, notify } from './ui';
@@ -25,8 +27,11 @@ function message(e: unknown): string {
 export function EmailAlertsCard() {
   const theme = useTheme();
   const { reminders } = useReminders();
+  const { account } = useAccount();
   const [state, setState] = useState<EmailAlertsState | null>(null);
-  const [email, setEmail] = useState('');
+  // Until the person types, the signed-in Google email is filled in.
+  const [typed, setEmail] = useState<string | null>(null);
+  const email = typed ?? account?.email ?? '';
   const [busy, setBusy] = useState(false);
 
   const refresh = useCallback(() => {
@@ -117,6 +122,7 @@ const LAST_BACKUP_KEY = 'yaadkaro:last-drive-backup';
 export function DriveBackupCard() {
   const theme = useTheme();
   const { reminders, replaceAll } = useReminders();
+  const family = useFamily();
   const [busy, setBusy] = useState(false);
   const [last, setLast] = useState<string | null>(null);
 
@@ -127,7 +133,7 @@ export function DriveBackupCard() {
   const backup = async () => {
     setBusy(true);
     try {
-      const at = await backupToDrive(reminders);
+      const at = await backupToDrive(reminders, family.members);
       await AsyncStorage.setItem(LAST_BACKUP_KEY, at);
       setLast(at);
       notify(t('drive.backedUp', { n: reminders.length }));
@@ -149,6 +155,7 @@ export function DriveBackupCard() {
       const date = formatDay(toDayString(new Date(data.exportedAt)));
       const apply = () => {
         replaceAll(data.reminders);
+        if (data.family?.length) family.replaceAll(data.family);
         notify(t('drive.restored', { n: data.reminders.length }));
       };
       if (reminders.length === 0) apply();

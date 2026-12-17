@@ -1,7 +1,8 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Linking, View } from 'react-native';
 
+import { Avatar, GoogleButton } from '@/components/brand';
 import { DriveBackupCard, EmailAlertsCard } from '@/components/settings-cloud';
 import { Button, Card, Chip, Screen, Section, T, confirmAction, notify } from '@/components/ui';
 import { REPO_URL } from '@/config';
@@ -14,11 +15,17 @@ import {
   sendTestNotification,
   type PermissionState,
 } from '@/lib/notifications';
+import { useAccount } from '@/state/account-context';
+import { useFamily } from '@/state/family-context';
 import { useReminders } from '@/state/reminders-context';
+import { useAddSamples } from '@/state/use-samples';
 import { space } from '@/theme';
 
 export default function SettingsScreen() {
-  const { addSamples, clearAll, resync, reminders } = useReminders();
+  const { clearAll, resync, reminders } = useReminders();
+  const addSamples = useAddSamples();
+  const { account, signOut } = useAccount();
+  const family = useFamily();
   const [permission, setPermission] = useState<PermissionState>('undetermined');
   const [scheduled, setScheduled] = useState(0);
 
@@ -47,6 +54,34 @@ export default function SettingsScreen() {
       <View style={{ paddingTop: space.lg }}>
         <T variant="title">{t('tab.settings')}</T>
       </View>
+
+      <Section title={t('account.title')}>
+        <Card style={{ gap: space.md }}>
+          {account ? (
+            <>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+                <Avatar name={account.name} picture={account.picture} size={48} />
+                <View style={{ flex: 1 }}>
+                  <T style={{ fontWeight: '700' }}>{account.name}</T>
+                  <T variant="small">{account.email}</T>
+                  <T variant="small">{t('account.signedIn')}</T>
+                </View>
+              </View>
+              <Button
+                label={t('account.signOut')}
+                variant="ghost"
+                icon="log-out-outline"
+                onPress={() => confirmAction(t('account.signOutConfirm'), t('account.signOut'), signOut, t('common.cancel'))}
+              />
+            </>
+          ) : (
+            <>
+              <T variant="muted">{t('account.guest')}</T>
+              <GoogleButton onPress={() => router.push('/sign-in')} label={t('account.signIn')} />
+            </>
+          )}
+        </Card>
+      </Section>
 
       <Section title={t('settings.notifications')}>
         <Card style={{ gap: space.md }}>
@@ -90,7 +125,17 @@ export default function SettingsScreen() {
               label={t('settings.data.clear')}
               variant="danger"
               icon="trash"
-              onPress={() => confirmAction(t('settings.data.clearConfirm'), t('common.delete'), clearAll, t('common.cancel'))}
+              onPress={() =>
+                confirmAction(
+                  t('settings.data.clearConfirm'),
+                  t('common.delete'),
+                  () => {
+                    clearAll();
+                    family.replaceAll([]);
+                  },
+                  t('common.cancel'),
+                )
+              }
             />
           ) : null}
         </Card>
@@ -99,6 +144,7 @@ export default function SettingsScreen() {
       <Section title={t('settings.about')}>
         <Card style={{ gap: space.md }}>
           <T variant="muted">{t('settings.about.body')}</T>
+          <Button label={t('settings.about.open')} variant="secondary" icon="information-circle" onPress={() => router.push('/about')} />
           <Button label={t('settings.about.source')} variant="ghost" icon="logo-github" onPress={() => Linking.openURL(REPO_URL)} />
         </Card>
       </Section>

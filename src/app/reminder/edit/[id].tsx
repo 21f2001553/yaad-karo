@@ -3,13 +3,14 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { ReminderForm } from '@/components/reminder-form';
 import { Screen, T } from '@/components/ui';
 import { t } from '@/i18n';
+import { usePeople } from '@/state/people';
 import { useReminders } from '@/state/reminders-context';
 
 export default function EditReminderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { get, update, today, reminders } = useReminders();
+  const { get, update, today } = useReminders();
   const reminder = get(id);
-  const people = Array.from(new Set(reminders.map((r) => r.person)));
+  const people = usePeople();
 
   if (!reminder) {
     return (

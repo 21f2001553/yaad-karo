@@ -1,28 +1,62 @@
-# Yaad Karo · याद करो
-
-**Every renewal, on time.** A free, open-source reminder app for Indian households: insurance, licences, cards, recharges, warranties, medicines, groceries, check-ups, pets, vehicle services and anything else with a due date.
-
-- **Private by design:** your reminders stay on your device. No account, no server.
-- **Phone alerts with no server:** local notifications at 9:00 AM on the days you choose (30, 7, 1 days before, on the day), and a daily nudge for 3 days if you forget.
-- **Try it in your browser:** https://21f2001553.github.io/yaad-karo/
-- **One codebase:** Android, iOS and the web, built with [Expo](https://expo.dev) (React Native + TypeScript).
-
-<p>
-  <img src="docs/screenshots/home.png" width="200" alt="Home dashboard" />
-  <img src="docs/screenshots/add.png" width="200" alt="Add a reminder" />
-  <img src="docs/screenshots/calendar.png" width="200" alt="Calendar" />
-  <img src="docs/screenshots/home-dark.png" width="200" alt="Dark mode" />
+<p align="center">
+  <img src="docs/wordmark.png" width="420" alt="Yaad Karo · याद करो" />
 </p>
 
-## Features (day 1)
+<p align="center">
+  <b>Never miss a renewal, expiry or due date again.</b><br/>
+  A free, private and open-source reminder app for Indian households.
+</p>
 
-| Screen | What it does |
+<p align="center">
+  <a href="https://21f2001553.github.io/yaad-karo/"><b>Try it live</b></a> ·
+  <a href="#features">Features</a> ·
+  <a href="#privacy">Privacy</a> ·
+  <a href="#contributing">Contribute</a>
+  <br/><br/>
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0F766E" />
+  <img alt="Expo" src="https://img.shields.io/badge/Expo-58-F97316" />
+  <img alt="Platforms" src="https://img.shields.io/badge/Android%20·%20iOS%20·%20Web-one%20codebase-0F766E" />
+</p>
+
+![Yaad Karo on a laptop](docs/screenshots/welcome-desktop.png)
+
+Insurance premiums, driving licence, PUC, FASTag, mobile recharges, credit card bills, warranties, medicines, pet vaccines, the rent agreement: every Indian home juggles dozens of dates, and one always slips. **Yaad Karo** (याद करो, "remember it") keeps them all in one calm place and reminds you before they are due.
+
+<p>
+  <img src="docs/screenshots/home-mobile.png" width="200" alt="Home dashboard" />
+  <img src="docs/screenshots/family-mobile.png" width="200" alt="Family" />
+  <img src="docs/screenshots/add-mobile.png" width="200" alt="Add a reminder" />
+  <img src="docs/screenshots/home-mobile-dark.png" width="200" alt="Dark mode" />
+</p>
+
+## Features
+
+| | |
 | --- | --- |
-| Home | Overdue, this week, this month and later, coloured by urgency, with category filters and a one-tap **Renewed** button |
-| Add / edit | 12 categories with smart defaults (PUC every 6 months, recharge every 28 days, rent agreement every 11 months...), title suggestions, date presets and a calendar picker, repeat, alert days, person, amount, provider, notes |
-| Reminder | Details, upcoming alert times, Renewed (rolls a repeating item forward), Edit, Share on WhatsApp, Delete |
-| Calendar | Month grid with a dot per due item; tap a day to see or add reminders |
-| Settings | Turn on notifications, send a test alert, sample data, delete all data |
+| **Made for Indian homes** | 12 categories with smart defaults: PUC every 6 months, recharge every 28 days, rent agreement every 11 months, LIC yearly and more |
+| **Any rhythm** | Once, daily, every 3 days, weekly, every 2 weeks, monthly, quarterly, every 6 months, yearly. Tap **Renewed** and it rolls to the next date |
+| **Reminders that nudge** | Phone alerts at 9:00 AM on the days you pick (30, 7, 1 days before, on the day) and a daily nudge when overdue |
+| **Free email alerts** | One daily email on alert days, even when the app is closed. Opt-in, confirmed, one-click unsubscribe |
+| **The whole family** | Add parents, spouse, kids, pets, vehicles and your home, with their email and phone. Filter Home by person and invite them on WhatsApp or email |
+| **Sign in with Google** | Optional. Puts your name and photo on the app and fills in your email |
+| **Your own storage** | One-tap backup to a private folder in your own Google Drive, and restore on any browser |
+| **Calendar** | Every due date for the month, to plan your spending |
+| **Share** | Send any reminder on WhatsApp |
+| **Looks good everywhere** | Phone, tablet and laptop layouts, light and dark mode |
+
+<p>
+  <img src="docs/screenshots/home-desktop.png" width="49%" alt="Home on a laptop" />
+  <img src="docs/screenshots/family-desktop.png" width="49%" alt="Family on a laptop" />
+  <img src="docs/screenshots/about-desktop.png" width="49%" alt="About" />
+  <img src="docs/screenshots/home-desktop-dark.png" width="49%" alt="Dark mode on a laptop" />
+</p>
+
+## Privacy
+
+- **Your reminders stay on your device.** There is no Yaad Karo database of your data.
+- **Email alerts are opt-in.** Only the title, person, due date and alert days of active reminders are sent to the alert service, never amounts or notes.
+- **Google sign-in is optional.** Your name, email and your family's contact details are kept on your device.
+- **Backups go to your own Google Drive,** in the hidden app-data folder (`drive.appdata` scope): Yaad Karo can see only its own file, never your other files.
 
 ## Try it on your phone with Expo Go
 
@@ -57,14 +91,15 @@ The website deploys to GitHub Pages on every push to `main` (`.github/workflows/
 ```
 src/
   app/            screens (Expo Router): tabs, add, edit, reminder detail
-  components/     UI building blocks: cards, month grid, form
+  components/     UI building blocks: brand, cards, month grid, forms, sidebar
   i18n/           all user-facing text (en.ts); add hi.ts / te.ts here
   lib/            pure logic: dates, categories, renewals, alert planning, notifications
-  state/          reminders store and on-device storage
+  state/          reminders, family and account stores, on-device storage
 tests/            Node test runner tests for src/lib
 ```
 
-### Adding a language
+<a id="translations"></a>
+### Adding a language (translations)
 
 Every string on screen comes from `src/i18n/en.ts`. Copy it to `hi.ts` or `te.ts`, translate the values (keep the keys and `{placeholders}`), and register it in `src/i18n/index.ts`.
 
@@ -73,7 +108,7 @@ Every string on screen comes from `src/i18n/en.ts`. Copy it to `hi.ts` or `te.ts
 Both are optional and free.
 
 - **Email alerts:** a small Cloudflare Worker (`worker/`) stores only the title, person, due date and alert days of the reminders of people who turn on email alerts. It sends one email a day at 9:00 AM IST through [Brevo](https://www.brevo.com)'s free plan (300 emails a day). Every email has a one-click link to turn alerts off. Sign-up needs email confirmation, so nobody can subscribe someone else.
-- **Google Drive backup (website):** the browser signs in with Google and saves `yaad-karo-backup.json` in the hidden app-data folder of the user's own Drive (`drive.appdata` scope). No server is involved.
+- **Sign in with Google and Drive backup (website):** the browser signs in with Google Identity Services (name, email and photo only) and, when you back up, and saves `yaad-karo-backup.json` in the hidden app-data folder of the user's own Drive (`drive.appdata` scope). No server is involved.
 
 ### Setting them up
 
@@ -86,10 +121,15 @@ To run the Worker locally: `cd worker && npm install && npx wrangler d1 migratio
 
 ## Roadmap
 
-- Custom categories, PIN or fingerprint lock, Drive backup in the phone app
+- **Family sharing:** invite your spouse or parents by Gmail and phone (verified with a WhatsApp code), so everyone sees the same list and gets their own alerts
+- **WhatsApp reminders** on the rhythm you choose
+- Android APK and iOS app, with Google sign-in and Drive backup on the phone
 - Hindi and Telugu
-- Website hosting and an Android APK
-- Family sharing, then a paid tier with WhatsApp, call and email alerts
+- Scan a policy or bill to fill in the date
+
+## Contributing
+
+Issues and pull requests are welcome: bug reports, new categories, translations, design ideas. Run `npm test`, `npm run typecheck` and `npm run lint` before opening a pull request.
 
 ## License
 

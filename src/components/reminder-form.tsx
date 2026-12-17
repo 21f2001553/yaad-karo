@@ -12,6 +12,10 @@ import { Button, Card, Chip, Section, T, notify } from './ui';
 
 const REPEAT_OPTIONS: RepeatRule[] = [
   { kind: 'none' },
+  { kind: 'days', every: 1 },
+  { kind: 'days', every: 3 },
+  { kind: 'days', every: 7 },
+  { kind: 'days', every: 14 },
   { kind: 'days', every: 28 },
   { kind: 'days', every: 84 },
   { kind: 'months', every: 1 },
@@ -43,6 +47,7 @@ export function ReminderForm({
   initial,
   initialCategory,
   initialDate,
+  initialPerson,
   today,
   knownPeople,
   onSubmit,
@@ -50,7 +55,9 @@ export function ReminderForm({
   initial?: Reminder;
   initialCategory?: CategoryId;
   initialDate?: string;
+  initialPerson?: string;
   today: string;
+  /** Family members first, then other names used before. The first one is the default. */
   knownPeople: string[];
   onSubmit: (draft: ReminderDraft) => void;
 }) {
@@ -64,7 +71,7 @@ export function ReminderForm({
   const [month, setMonth] = useState<MonthRef>(monthOf(startDate));
   const [repeat, setRepeat] = useState<RepeatRule>(initial?.repeat ?? startCat.repeat);
   const [alertDays, setAlertDays] = useState<number[]>(initial?.alertDays ?? startCat.alertDays);
-  const [person, setPerson] = useState(initial?.person ?? 'Me');
+  const [person, setPerson] = useState(initial?.person ?? initialPerson ?? knownPeople[0] ?? 'Me');
   const [amount, setAmount] = useState(initial?.amount ? String(initial.amount) : '');
   const [provider, setProvider] = useState(initial?.provider ?? '');
   const [notes, setNotes] = useState(initial?.notes ?? '');
@@ -73,7 +80,7 @@ export function ReminderForm({
 
   const cat = getCategory(category);
   const repeatOptions = REPEAT_OPTIONS.some((o) => sameRepeat(o, repeat)) ? REPEAT_OPTIONS : [...REPEAT_OPTIONS, repeat];
-  const people = Array.from(new Set(['Me', ...knownPeople])).slice(0, 8);
+  const people = (knownPeople.length ? knownPeople : ['Me']).slice(0, 12);
 
   const pickCategory = (id: CategoryId) => {
     setCategory(id);
