@@ -90,6 +90,7 @@ export const ta: Partial<Record<StringKey, string>> = {
   'form.newTitle': 'புதிய நினைவூட்டல்',
   'form.editTitle': 'நினைவூட்டலைத் திருத்து',
   'form.category': 'வகை',
+  'form.categoryChange': 'மாற்று',
   'form.title': 'நினைவில் வைக்க வேண்டியது',
   'form.titlePlaceholder': 'எ.கா. கார் காப்பீடு',
   'form.suggestions': 'பரிந்துரைகள்',

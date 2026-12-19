@@ -90,6 +90,7 @@ export const ml: Partial<Record<StringKey, string>> = {
   'form.newTitle': 'പുതിയ ഓർമ്മപ്പെടുത്തൽ',
   'form.editTitle': 'ഓർമ്മപ്പെടുത്തൽ എഡിറ്റ് ചെയ്യുക',
   'form.category': 'വിഭാഗം',
+  'form.categoryChange': 'മാറ്റുക',
   'form.title': 'ഓർക്കേണ്ടത്',
   'form.titlePlaceholder': 'ഉദാ. കാർ ഇൻഷുറൻസ്',
   'form.suggestions': 'നിർദ്ദേശങ്ങൾ',

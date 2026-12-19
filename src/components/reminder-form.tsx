@@ -87,6 +87,9 @@ export function ReminderForm({
   const banks = [...new Set([...knownBanks(reminders), ...COMMON_BANKS])].slice(0, 10);
   // Category defaults apply until the user picks repeat/alerts themselves.
   const [touched, setTouched] = useState(!!initial);
+  // Once a category is chosen, the other categories step aside so the form
+  // is about that one category. "Change" brings the full list back.
+  const [pickingCategory, setPickingCategory] = useState(!initial && !initialCategory);
 
   const cat = getCategory(category);
   const repeatOptions = REPEAT_OPTIONS.some((o) => sameRepeat(o, repeat)) ? REPEAT_OPTIONS : [...REPEAT_OPTIONS, repeat];
@@ -94,6 +97,7 @@ export function ReminderForm({
 
   const pickCategory = (id: CategoryId) => {
     setCategory(id);
+    setPickingCategory(false);
     if (!autoTouched) setAutoPay(getCategory(id).autoPay ?? false);
     if (!touched) {
       const c = getCategory(id);
@@ -142,16 +146,23 @@ export function ReminderForm({
     <View style={{ gap: space.sm }}>
       <Section title={t('form.category')}>
         <View style={styles.wrap}>
-          {CATEGORIES.map((c) => (
-            <Chip
-              key={c.id}
-              label={t(c.label)}
-              icon={c.icon}
-              color={c.color}
-              selected={category === c.id}
-              onPress={() => pickCategory(c.id)}
-            />
-          ))}
+          {pickingCategory ? (
+            CATEGORIES.map((c) => (
+              <Chip
+                key={c.id}
+                label={t(c.label)}
+                icon={c.icon}
+                color={c.color}
+                selected={category === c.id}
+                onPress={() => pickCategory(c.id)}
+              />
+            ))
+          ) : (
+            <>
+              <Chip label={t(cat.label)} icon={cat.icon} color={cat.color} selected onPress={() => setPickingCategory(true)} />
+              <Chip label={t('form.categoryChange')} icon="swap-horizontal" onPress={() => setPickingCategory(true)} />
+            </>
+          )}
         </View>
       </Section>
 

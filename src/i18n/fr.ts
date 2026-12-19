@@ -90,6 +90,7 @@ export const fr: Partial<Record<StringKey, string>> = {
   'form.newTitle': 'Nouveau rappel',
   'form.editTitle': 'Modifier le rappel',
   'form.category': 'Catégorie',
+  'form.categoryChange': 'Changer',
   'form.title': 'À retenir',
   'form.titlePlaceholder': 'ex. Assurance auto',
   'form.suggestions': 'Suggestions',

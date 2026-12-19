@@ -90,6 +90,7 @@ export const ko: Partial<Record<StringKey, string>> = {
   'form.newTitle': '새 알림',
   'form.editTitle': '알림 편집',
   'form.category': '카테고리',
+  'form.categoryChange': '변경',
   'form.title': '기억할 일',
   'form.titlePlaceholder': '예: 자동차 보험',
   'form.suggestions': '추천',
