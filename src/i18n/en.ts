@@ -396,6 +396,7 @@ export const en = {
   'form.newTitle': 'New reminder',
   'form.editTitle': 'Edit reminder',
   'form.category': 'Category',
+  'form.categoryChange': 'Change',
   'form.title': 'What to remember',
   'form.titlePlaceholder': 'e.g. Car insurance',
   'form.suggestions': 'Suggestions',

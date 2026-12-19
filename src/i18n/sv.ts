@@ -90,6 +90,7 @@ export const sv: Partial<Record<StringKey, string>> = {
   'form.newTitle': 'Ny påminnelse',
   'form.editTitle': 'Redigera påminnelse',
   'form.category': 'Kategori',
+  'form.categoryChange': 'Ändra',
   'form.title': 'Vad ska kommas ihåg',
   'form.titlePlaceholder': 't.ex. Bilförsäkring',
   'form.suggestions': 'Förslag',

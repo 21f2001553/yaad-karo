@@ -372,6 +372,7 @@ export const te: Partial<Record<StringKey, string>> = {
   'form.newTitle': 'కొత్త రిమైండర్',
   'form.editTitle': 'రిమైండర్ మార్చండి',
   'form.category': 'కేటగిరీ',
+  'form.categoryChange': 'మార్చండి',
   'form.title': 'ఏం గుర్తుంచుకోవాలి',
   'form.titlePlaceholder': 'ఉదా. కారు ఇన్సూరెన్స్',
   'form.suggestions': 'సూచనలు',

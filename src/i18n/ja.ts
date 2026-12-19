@@ -90,6 +90,7 @@ export const ja: Partial<Record<StringKey, string>> = {
   'form.newTitle': '新しいリマインダー',
   'form.editTitle': 'リマインダーを編集',
   'form.category': 'カテゴリ',
+  'form.categoryChange': '変更',
   'form.title': '覚えておくこと',
   'form.titlePlaceholder': '例：自動車保険',
   'form.suggestions': '候補',
