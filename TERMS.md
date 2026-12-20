@@ -1,6 +1,6 @@
 # Terms of Use
 
-Effective 17 December 2026. By using Yaad Karo you agree to these terms. They are short on purpose.
+Effective 20 December 2026. By using Yaad Karo you agree to these terms. They are short on purpose.
 
 ## Free and open source
 

@@ -12,7 +12,7 @@ const KEY = 'yaadkaro:account';
 export interface Account extends GoogleProfile {
   signedInAt: string;
   /** How the person proved their email. Older saved accounts are Google ones. */
-  provider?: 'google' | 'email';
+  provider?: 'google' | 'email' | 'apple';
   /** When the person ticked "I agree to the Terms of Use and Privacy Policy" on the sign-in page. */
   agreedAt?: string;
   /** Set once the person edits their name or photo, so signing in with Google again keeps their choice. */
@@ -25,8 +25,8 @@ interface AccountApi {
   /** True once the person chose to sign in or to carry on without an account. */
   onboarded: boolean;
   signIn(): Promise<Account>;
-  /** Signs in with an email that was just verified with a code. */
-  signInWithEmail(name: string, email: string): Account;
+  /** Signs in with an email that was just verified with a code, or that Apple vouched for. */
+  signInWithEmail(name: string, email: string, provider?: 'email' | 'apple'): Account;
   signOut(forget?: boolean): void;
   skip(): void;
   /** Changes the name or photo; a null picture removes the photo. */
@@ -74,9 +74,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   }, [save, state.account, state.profile]);
 
   const signInWithEmail = useCallback(
-    (name: string, email: string) => {
+    (name: string, email: string, provider: 'email' | 'apple' = 'email') => {
       const now = new Date().toISOString();
-      let account: Account = { name: name.trim() || email.split('@')[0], email, signedInAt: now, agreedAt: now, provider: 'email' };
+      let account: Account = { name: name.trim() || email.split('@')[0], email, signedInAt: now, agreedAt: now, provider };
       const kept = state.profile;
       if (kept && kept.email === email) account = { ...account, name: kept.name, picture: kept.picture, edited: true };
       setLoginHint(email);

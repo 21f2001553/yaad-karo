@@ -74,6 +74,7 @@ export const en = {
   'signin.unavailable': 'Google sign-in is not set up on this copy of the app. You can use everything without an account.',
   'signin.welcome': 'Welcome, {name}!',
   'signin.email': 'Sign in with email instead',
+  'signin.apple': 'Continue with Apple',
   'signin.emailTitle': 'Sign in with an email code',
   'signin.namePlaceholder': 'Your name',
   'signin.emailSend': 'Email me a code',

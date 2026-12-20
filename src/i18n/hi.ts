@@ -70,6 +70,7 @@ export const hi: Partial<Record<StringKey, string>> = {
   'signin.unavailable': 'ऐप की इस कॉपी में Google साइन इन सेट नहीं है। आप बिना अकाउंट के सब कुछ इस्तेमाल कर सकते हैं।',
   'signin.welcome': 'स्वागत है, {name}!',
   'signin.email': 'इसके बजाय ईमेल से साइन इन करें',
+  'signin.apple': 'Apple के साथ जारी रखें',
   'signin.emailTitle': 'ईमेल कोड से साइन इन करें',
   'signin.namePlaceholder': 'आपका नाम',
   'signin.emailSend': 'मुझे कोड ईमेल करें',

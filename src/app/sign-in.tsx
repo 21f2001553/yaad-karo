@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Avatar, GoogleButton, Wordmark } from '@/components/brand';
@@ -9,6 +9,7 @@ import { EmailCodeVerifier } from '@/components/email-code';
 import { LegalLinks } from '@/components/legal-links';
 import { Button, Screen, T, notify, type IconName } from '@/components/ui';
 import { t } from '@/i18n';
+import { appleSignInAvailable, appleSignInSupported, signInWithApple } from '@/lib/apple-auth';
 import { emailCodeAvailable } from '@/lib/email-code';
 import { driveBackupAvailable } from '@/lib/drive-backup';
 import { googleSignInAvailable } from '@/lib/google-auth';
@@ -39,6 +40,11 @@ export default function SignInScreen() {
   const [name, setName] = useState('');
   const [agreed, setAgreed] = useState(false);
   const [needConsent, setNeedConsent] = useState(false);
+  const [apple, setApple] = useState(false);
+
+  useEffect(() => {
+    if (appleSignInSupported) appleSignInAvailable().then(setApple);
+  }, []);
 
   /** Sign-in needs the person to tick the Terms and Privacy box first. */
   const ifAgreed = (fn: () => void) => () => {
@@ -53,6 +59,17 @@ export default function SignInScreen() {
     if (familyCount === 0) family.add(who, 'self');
     notify(t('signin.welcome', { name: who }) + (restored > 0 ? ' ' + t('drive.linked', { n: restored }) : ''));
     close();
+  };
+
+  const withApple = async () => {
+    try {
+      const who = await signInWithApple();
+      if (!who) return;
+      const a = signInWithEmail(who.name, who.email, 'apple');
+      welcome(firstName(a) ?? a.name);
+    } catch (e) {
+      notify(e instanceof Error ? e.message : String(e));
+    }
   };
 
   const google = async () => {
@@ -81,7 +98,7 @@ export default function SignInScreen() {
     }
   };
 
-  const note = !googleSignInAvailable && !emailCodeAvailable ? (Platform.OS === 'web' ? t('signin.unavailable') : t('signin.native')) : null;
+  const note = !googleSignInAvailable && !emailCodeAvailable && !apple ? (Platform.OS === 'web' ? t('signin.unavailable') : t('signin.native')) : null;
 
   return (
     <Screen edges={['top', 'bottom']}>
@@ -137,6 +154,11 @@ export default function SignInScreen() {
                 <GoogleButton onPress={ifAgreed(google)} />
               </View>
             )}
+            {apple ? (
+              <View style={{ opacity: agreed ? 1 : 0.55 }}>
+                <Button label={t('signin.apple')} icon="logo-apple" onPress={ifAgreed(withApple)} />
+              </View>
+            ) : null}
             {emailCodeAvailable ? (
               withEmail && agreed ? (
                 <View style={[styles.emailBox, { borderColor: theme.border }]}>
