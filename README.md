@@ -130,6 +130,8 @@ To run the Worker locally: `cd worker && npm install && npx wrangler d1 migratio
 
 ## Roadmap
 
+The full feature checklist, with the status of every idea, is in [docs/ROADMAP-CHECKLIST.md](docs/ROADMAP-CHECKLIST.md).
+
 - **Android APK and iOS app**, with phone alerts, Google sign-in, Drive backup and home-screen widgets
 - **Desktop apps** for Windows, macOS and Linux
 - **Smart scan:** photograph a policy or bill and the date fills in, read on the device
