@@ -70,7 +70,7 @@ export const en = {
   'signin.private1': 'We never see your reminders. They stay on this device.',
   'signin.private2': 'Google shares only your name, email and photo, and they stay on this device too.',
   'signin.private3': 'Backups go to a private folder in your own Google Drive.',
-  'signin.native': 'Google sign-in works on the website today and comes to the phone app with the APK. You can use everything without an account.',
+  'signin.native': 'Google sign-in needs the Play Store or tester version of the app. You can use everything without an account.',
   'signin.unavailable': 'Google sign-in is not set up on this copy of the app. You can use everything without an account.',
   'signin.welcome': 'Welcome, {name}!',
   'signin.email': 'Sign in with email instead',
@@ -501,7 +501,7 @@ export const en = {
   'drive.error': 'Could not reach Google Drive. It will try again after your next change.',
   'drive.linked': 'Brought back {n} reminders from your Google Drive.',
   'drive.pendingBanner': 'Tap to save your latest changes to Google Drive',
-  'drive.nativeSoon': 'Google Drive backup works on the website today and comes to the phone app with the APK.',
+  'drive.nativeSoon': 'Google Drive backup needs the Play Store or tester version of the app, signed in with Google.',
 
   'settings.language': 'Language',
   'lang.choose': 'Choose your language',
@@ -520,6 +520,7 @@ export const en = {
   'settings.about': 'About',
   'settings.about.body': 'Yaad Karo is free and open source.',
   'settings.about.source': 'View the code on GitHub',
+  'settings.feedback': 'Report a problem or idea',
   'settings.about.open': 'About Yaad Karo',
 
   'category.insurance': 'Insurance',

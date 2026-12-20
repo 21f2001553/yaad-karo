@@ -12,6 +12,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { FeedbackHost } from '@/components/feedback-host';
 import { t } from '@/i18n';
 import { configureNotifications, onNotificationOpened } from '@/lib/notifications';
+import { registerServiceWorker } from '@/lib/pwa';
 import { AccountProvider } from '@/state/account-context';
 import { DriveAutoBackup } from '@/state/drive-autosync';
 import { EmailAlertsSync } from '@/state/email-alerts-sync';
@@ -42,6 +43,7 @@ function AppShell() {
 
   useEffect(() => {
     configureNotifications().catch(() => undefined);
+    registerServiceWorker();
     // Tapping an alert opens that reminder.
     return onNotificationOpened((id) => router.push({ pathname: '/reminder/[id]', params: { id } }));
   }, []);

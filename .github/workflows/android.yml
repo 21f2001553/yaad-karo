@@ -1,0 +1,125 @@
+name: Build Android app
+
+# Builds the Android app on GitHub's own machines, with no Expo or Play
+# account needed:
+# - every pull request gets a test APK as a downloadable artifact;
+# - every push to main also updates the "android-test" release, so testers
+#   always download the latest APK from one fixed link:
+#   https://github.com/21f2001553/yaad-karo/releases/download/android-test/yaad-karo.apk
+# - "Run workflow" by hand also builds the .aab for the Play Store.
+#
+# Signing: with the ANDROID_KEYSTORE_* repository secrets,
+# builds are signed with your Play upload key (see docs/launch/OWNER-GUIDE.md).
+# Without them, they use the standard React Native test key, which is fine for
+# testers but cannot be uploaded to the Play Store.
+
+on:
+  pull_request:
+    paths-ignore: ['worker/**', 'docs/**', '**/*.md']
+  push:
+    branches: [main]
+    paths-ignore: ['worker/**', 'docs/**', '**/*.md']
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      CI: 1
+      EXPO_PUBLIC_ALERTS_API_URL: https://yaad-karo-alerts.visist-projects.workers.dev
+      EXPO_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID || '835430974975-idod427aakpamh1g6rcvb5f78skjeika.apps.googleusercontent.com' }}
+      EXPO_PUBLIC_APP_URL: https://21f2001553.github.io/yaad-karo/
+      # The run number, so every build is newer than the last.
+      ANDROID_VERSION_CODE: ${{ github.run_number }}
+      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install --clean
+
+      - name: Signing
+        id: sign
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            {
+              echo "args=-Pandroid.injected.signing.store.file=$RUNNER_TEMP/upload.jks -Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD -Pandroid.injected.signing.key.alias=$KEY_ALIAS -Pandroid.injected.signing.key.password=$KEY_PASSWORD"
+              echo "kind=upload key"
+            } >> "$GITHUB_OUTPUT"
+          else
+            echo "kind=test key" >> "$GITHUB_OUTPUT"
+            echo "::notice::No ANDROID_KEYSTORE_BASE64 secret: signing with the React Native test key (fine for testers, not for the Play Store)."
+          fi
+
+      - name: Build APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon ${{ steps.sign.outputs.args }}
+
+      - name: Build Play Store bundle (.aab)
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: android
+        run: ./gradlew bundleRelease --no-daemon ${{ steps.sign.outputs.args }}
+
+      - name: Collect files
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk out/yaad-karo.apk
+          if [ -f android/app/build/outputs/bundle/release/app-release.aab ]; then
+            cp android/app/build/outputs/bundle/release/app-release.aab out/yaad-karo.aab
+          fi
+          ls -la out
+          # Print the signing certificate, needed for the Android OAuth client in Google Cloud.
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify --print-certs out/yaad-karo.apk | grep -E "SHA-1|SHA-256" | tee out/signing-certificate.txt
+          {
+            echo "### Android build ${ANDROID_VERSION_CODE}"
+            echo "Signed with the ${{ steps.sign.outputs.kind }}."
+            echo '```'
+            cat out/signing-certificate.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yaad-karo-android-${{ github.run_number }}
+          path: out/
+          retention-days: 30
+
+      - name: Update the tester download link
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-test --yes --cleanup-tag 2>/dev/null || true
+          gh release create android-test out/yaad-karo.apk \
+            --title "Yaad Karo for Android, test build ${ANDROID_VERSION_CODE}" \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --notes "Latest test build of the Android app, built from $(git rev-parse --short HEAD).
+
+          **Install:** open this page on your Android phone, tap **yaad-karo.apk**, then allow installing from your browser when Android asks.
+
+          Found a problem? Tap **Settings > Send feedback** in the app, or reply in the testers' WhatsApp group."

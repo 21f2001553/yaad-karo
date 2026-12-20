@@ -4,7 +4,7 @@ set -euo pipefail
 BASE="${EXPO_BASE_URL:-}"
 if [ -n "$BASE" ]; then
   sed -i "s#href=\"/manifest.json\"#href=\"$BASE/manifest.json\"#; s#href=\"/apple-touch-icon.png\"#href=\"$BASE/apple-touch-icon.png\"#" dist/index.html
-  sed -i "s#\"start_url\": \"/\"#\"start_url\": \"$BASE/\"#; s#\"src\": \"/#\"src\": \"$BASE/#g" dist/manifest.json
+  sed -i "s#\"id\": \"/\"#\"id\": \"$BASE/\"#; s#\"start_url\": \"/\"#\"start_url\": \"$BASE/\"#; s#\"scope\": \"/\"#\"scope\": \"$BASE/\"#; s#\"src\": \"/#\"src\": \"$BASE/#g; s#\"url\": \"/#\"url\": \"$BASE/#g" dist/manifest.json
 fi
 # Social preview links point at the host this copy is deployed to.
 if [ -n "${SITE_URL:-}" ]; then

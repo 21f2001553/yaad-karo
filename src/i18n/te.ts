@@ -487,6 +487,7 @@ export const te: Partial<Record<StringKey, string>> = {
   'settings.about': 'గురించి',
   'settings.about.body': 'యాద్ కరో ఉచితం, ఓపెన్ సోర్స్.',
   'settings.about.source': 'GitHub లో కోడ్ చూడండి',
+  'settings.feedback': 'సమస్య లేదా సూచన పంపండి',
   'settings.about.open': 'యాద్ కరో గురించి',
 
   'category.insurance': 'ఇన్సూరెన్స్',

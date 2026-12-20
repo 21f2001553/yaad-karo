@@ -103,6 +103,11 @@ export function cachedToken(scopes: string[]): string | null {
   return hit && hit.expiresAt > Date.now() + 60_000 ? hit.token : null;
 }
 
+/** Browsers block popups that no tap started, so only a cached token is used. */
+export async function silentToken(scopes: string[]): Promise<string | null> {
+  return cachedToken(scopes);
+}
+
 /** Forgets a token that Google rejected. */
 export function dropToken(scopes: string[]) {
   cache.delete(scopes.join(' '));

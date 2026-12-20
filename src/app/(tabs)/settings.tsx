@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Linking, View } from 'react-native';
+import Constants from 'expo-constants';
+import { Linking, Platform, View } from 'react-native';
 
 import { Avatar, GoogleButton } from '@/components/brand';
 import { FULL_LOCALES } from '@/components/display-controls';
@@ -9,7 +10,7 @@ import { LegalLinks } from '@/components/legal-links';
 import { ProfileEditor } from '@/components/profile-editor';
 import { DriveBackupCard, EmailAlertsCard } from '@/components/settings-cloud';
 import { Button, Card, Chip, Screen, Section, T, confirmAction, notify } from '@/components/ui';
-import { REPO_URL } from '@/config';
+import { FEEDBACK_URL, REPO_URL } from '@/config';
 import { LINKEDIN_URL } from '@/lib/support';
 import { LOCALES, t } from '@/i18n';
 import {
@@ -233,9 +234,18 @@ export default function SettingsScreen() {
           <Button label={t('support.nav')} variant="secondary" icon="cafe" onPress={() => router.push('/support')} />
           <Button label="LinkedIn" variant="ghost" icon="logo-linkedin" onPress={() => Linking.openURL(LINKEDIN_URL)} />
           <LegalLinks />
+          <Button label={t('settings.feedback')} variant="secondary" icon="chatbubble-ellipses" onPress={() => Linking.openURL(feedbackUrl())} />
           <Button label={t('settings.about.source')} variant="ghost" icon="logo-github" onPress={() => Linking.openURL(REPO_URL)} />
         </Card>
       </Section>
     </Screen>
   );
+}
+
+/** The feedback form, with the app version and device filled in when it is our GitHub form. */
+function feedbackUrl(): string {
+  if (!FEEDBACK_URL.includes('github.com')) return FEEDBACK_URL;
+  const device = Platform.OS === 'web' ? 'Website' : `${Platform.OS === 'ios' ? 'iPhone' : 'Android'} ${Platform.Version}`;
+  const version = Constants.expoConfig?.version ?? '';
+  return `${FEEDBACK_URL}&device=${encodeURIComponent(device)}&version=${encodeURIComponent(version)}`;
 }

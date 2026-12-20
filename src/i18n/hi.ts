@@ -487,6 +487,7 @@ export const hi: Partial<Record<StringKey, string>> = {
   'settings.about': 'परिचय',
   'settings.about.body': 'याद करो मुफ़्त और ओपन सोर्स है।',
   'settings.about.source': 'GitHub पर कोड देखें',
+  'settings.feedback': 'समस्या या सुझाव भेजें',
   'settings.about.open': 'याद करो के बारे में',
 
   'category.insurance': 'बीमा',
