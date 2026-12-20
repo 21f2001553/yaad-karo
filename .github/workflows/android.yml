@@ -77,7 +77,8 @@ jobs:
 
       - name: Build APK
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon ${{ steps.sign.outputs.args }}
+        # Real phones only (no x86 emulator code): keeps the tester APK about half the size.
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a ${{ steps.sign.outputs.args }}
 
       - name: Build Play Store bundle (.aab)
         if: github.event_name == 'workflow_dispatch'
