@@ -11,9 +11,9 @@ Copy and paste these into Play Console and App Store Connect. Character limits a
 | Category | Play: **Productivity**. App Store: **Productivity** (secondary: Lifestyle) |
 | Price | Free (no in-app purchases at launch) |
 | Contains ads | **No** |
-| Website | https://21f2001553.github.io/yaad-karo/ |
-| Privacy policy URL | https://21f2001553.github.io/yaad-karo/privacy |
-| Terms | https://21f2001553.github.io/yaad-karo/terms |
+| Website | https://visist-t.github.io/yaad-karo/ |
+| Privacy policy URL | https://visist-t.github.io/yaad-karo/privacy |
+| Terms | https://visist-t.github.io/yaad-karo/terms |
 | Support URL | https://github.com/21f2001553/yaad-karo/issues |
 | Contact email | Use the project Gmail (the same one as the Brevo sender) |
 
@@ -91,7 +91,7 @@ The `docs/screenshots/*-mobile.png` and `yaad-karo/launch/` images in the projec
 
 ## Play Console: App content answers
 
-**Privacy policy:** https://21f2001553.github.io/yaad-karo/privacy
+**Privacy policy:** https://visist-t.github.io/yaad-karo/privacy
 
 **Ads:** No, the app does not contain ads.
 
@@ -107,7 +107,7 @@ The `docs/screenshots/*-mobile.png` and `yaad-karo/launch/` images in the projec
 
 Does your app collect or share any of the required user data types? **Yes.**
 Is all user data encrypted in transit? **Yes.**
-Do you provide a way for users to request data deletion? **Yes**, in the app (Settings > Delete my account) and via https://21f2001553.github.io/yaad-karo/privacy
+Do you provide a way for users to request data deletion? **Yes**, in the app (Settings > Delete my account) and via https://visist-t.github.io/yaad-karo/privacy
 
 | Data type | Collected | Shared | Optional? | Purpose |
 |---|---|---|---|---|
