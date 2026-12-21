@@ -38,15 +38,47 @@ jobs:
             SUB="$(./scripts/workers-subdomain.sh || true)"
             if [ -n "$SUB" ]; then echo "EXPO_PUBLIC_ALERTS_API_URL=https://yaad-karo-alerts.$SUB.workers.dev" >> "$GITHUB_ENV"; fi
           fi
+      - name: Pick the web address
+        env:
+          TOKEN: ${{ secrets.VISIST_T_PAGES_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then URL=https://visist-t.github.io/yaad-karo/; else URL=https://21f2001553.github.io/yaad-karo/; fi
+          echo "EXPO_PUBLIC_APP_URL=$URL" >> "$GITHUB_ENV"
+          echo "SITE_URL=$URL" >> "$GITHUB_ENV"
       - name: Export website
         run: npx expo export --platform web && ./scripts/prepare-web.sh
         env:
           EXPO_BASE_URL: /yaad-karo
           EXPO_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
           CI: 1
+      # The app lives at https://visist-t.github.io/yaad-karo/ (repo visist-t/yaad-karo,
+      # gh-pages branch). Once VISIST_T_PAGES_TOKEN is set, the app is published there and
+      # this repo's own Pages (the old 21f2001553 address) becomes a forwarder that
+      # carries each visitor's saved reminders across. Without the token nothing moves.
+      - name: Publish the app to visist-t.github.io
+        id: move
+        env:
+          TOKEN: ${{ secrets.VISIST_T_PAGES_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::notice::No VISIST_T_PAGES_TOKEN secret: the app stays at the old address."
+            echo "site=dist" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          cd dist
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Deploy ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/visist-t/yaad-karo.git" gh-pages
+          rm -rf .git
+          cd ..
+          ./scripts/build-moved-site.sh dist-moved
+          echo "site=dist-moved" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: ${{ steps.move.outputs.site }}
 
   deploy:
     needs: build

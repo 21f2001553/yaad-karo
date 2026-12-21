@@ -15,7 +15,8 @@ migrations_dir = "migrations"
 
 [vars]
 # Comma-separated origins allowed to call the API from the browser.
-ALLOWED_ORIGINS = "https://21f2001553.github.io,https://yaad-karo.pages.dev,http://localhost:8081,http://localhost:8765"
+ALLOWED_ORIGINS = "https://visist-t.github.io,https://21f2001553.github.io,https://yaad-karo.pages.dev,http://localhost:8081,http://localhost:8765"
+# Links in emails. The old address forwards to https://visist-t.github.io/yaad-karo/.
 APP_URL = "https://21f2001553.github.io/yaad-karo/"
 ALERT_FROM_NAME = "Yaad Karo"
 # Secrets (set with `wrangler secret put`): BREVO_API_KEY, ALERT_FROM_EMAIL

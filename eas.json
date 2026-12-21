@@ -8,7 +8,7 @@
       "env": {
         "EXPO_PUBLIC_ALERTS_API_URL": "https://yaad-karo-alerts.visist-projects.workers.dev",
         "EXPO_PUBLIC_GOOGLE_CLIENT_ID": "835430974975-idod427aakpamh1g6rcvb5f78skjeika.apps.googleusercontent.com",
-        "EXPO_PUBLIC_APP_URL": "https://21f2001553.github.io/yaad-karo/"
+        "EXPO_PUBLIC_APP_URL": "https://visist-t.github.io/yaad-karo/"
       }
     },
     "preview": {

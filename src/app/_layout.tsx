@@ -1,3 +1,5 @@
+// Must run before anything reads saved data: brings reminders over from the old web address.
+import '@/lib/move-in';
 import {
   Poppins_600SemiBold,
   Poppins_700Bold,

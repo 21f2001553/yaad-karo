@@ -35,7 +35,7 @@ jobs:
       CI: 1
       EXPO_PUBLIC_ALERTS_API_URL: https://yaad-karo-alerts.visist-projects.workers.dev
       EXPO_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID || '835430974975-idod427aakpamh1g6rcvb5f78skjeika.apps.googleusercontent.com' }}
-      EXPO_PUBLIC_APP_URL: https://21f2001553.github.io/yaad-karo/
+      EXPO_PUBLIC_APP_URL: https://visist-t.github.io/yaad-karo/
       # The run number, so every build is newer than the last.
       ANDROID_VERSION_CODE: ${{ github.run_number }}
       KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

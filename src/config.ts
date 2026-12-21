@@ -21,4 +21,4 @@ export const REPO_URL = 'https://github.com/21f2001553/yaad-karo';
 export const FEEDBACK_URL = process.env.EXPO_PUBLIC_FEEDBACK_URL || `${REPO_URL}/issues/new?template=tester-feedback.yml`;
 
 /** The live website, used in invites. Each host sets its own at build time. */
-export const APP_URL = process.env.EXPO_PUBLIC_APP_URL || 'https://21f2001553.github.io/yaad-karo/';
+export const APP_URL = process.env.EXPO_PUBLIC_APP_URL || 'https://visist-t.github.io/yaad-karo/';
