@@ -90,6 +90,7 @@ export const zh: Partial<Record<StringKey, string>> = {
   'form.newTitle': '新提醒',
   'form.editTitle': '编辑提醒',
   'form.category': '类别',
+  'form.categoryChange': '更改',
   'form.title': '要记住的事',
   'form.titlePlaceholder': '例如：车险',
   'form.suggestions': '建议',

@@ -372,6 +372,7 @@ export const hi: Partial<Record<StringKey, string>> = {
   'form.newTitle': 'नया रिमाइंडर',
   'form.editTitle': 'रिमाइंडर बदलें',
   'form.category': 'कैटेगरी',
+  'form.categoryChange': 'बदलें',
   'form.title': 'क्या याद रखना है',
   'form.titlePlaceholder': 'जैसे कार बीमा',
   'form.suggestions': 'सुझाव',

@@ -90,6 +90,7 @@ export const kn: Partial<Record<StringKey, string>> = {
   'form.newTitle': 'ಹೊಸ ಜ್ಞಾಪನೆ',
   'form.editTitle': 'ಜ್ಞಾಪನೆ ಬದಲಿಸಿ',
   'form.category': 'ವರ್ಗ',
+  'form.categoryChange': 'ಬದಲಿಸಿ',
   'form.title': 'ಏನು ನೆನಪಿಡಬೇಕು',
   'form.titlePlaceholder': 'ಉದಾ. ಕಾರ್ ವಿಮೆ',
   'form.suggestions': 'ಸಲಹೆಗಳು',
