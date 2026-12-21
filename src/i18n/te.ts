@@ -70,6 +70,7 @@ export const te: Partial<Record<StringKey, string>> = {
   'signin.unavailable': 'ఈ యాప్ కాపీలో Google సైన్ ఇన్ సెటప్ కాలేదు. అకౌంట్ లేకుండానే అన్నీ వాడవచ్చు.',
   'signin.welcome': 'స్వాగతం, {name}!',
   'signin.email': 'బదులుగా ఈమెయిల్‌తో సైన్ ఇన్ చేయండి',
+  'signin.apple': 'Apple తో కొనసాగండి',
   'signin.emailTitle': 'ఈమెయిల్ కోడ్‌తో సైన్ ఇన్',
   'signin.namePlaceholder': 'మీ పేరు',
   'signin.emailSend': 'నాకు కోడ్ ఈమెయిల్ చేయండి',
@@ -488,6 +489,7 @@ export const te: Partial<Record<StringKey, string>> = {
   'settings.about': 'గురించి',
   'settings.about.body': 'యాద్ కరో ఉచితం, ఓపెన్ సోర్స్.',
   'settings.about.source': 'GitHub లో కోడ్ చూడండి',
+  'settings.feedback': 'సమస్య లేదా సూచన పంపండి',
   'settings.about.open': 'యాద్ కరో గురించి',
 
   'category.insurance': 'ఇన్సూరెన్స్',

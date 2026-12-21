@@ -1,0 +1,38 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "base": {
+      "env": {
+        "EXPO_PUBLIC_ALERTS_API_URL": "https://yaad-karo-alerts.visist-projects.workers.dev",
+        "EXPO_PUBLIC_GOOGLE_CLIENT_ID": "835430974975-idod427aakpamh1g6rcvb5f78skjeika.apps.googleusercontent.com",
+        "EXPO_PUBLIC_APP_URL": "https://visist-t.github.io/yaad-karo/"
+      }
+    },
+    "preview": {
+      "extends": "base",
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "production": {
+      "extends": "base",
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "track": "internal",
+        "releaseStatus": "draft"
+      },
+      "ios": {}
+    }
+  }
+}

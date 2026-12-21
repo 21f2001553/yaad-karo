@@ -6,7 +6,7 @@
  */
 import { LINKEDIN_URL } from '../lib/support.ts';
 
-export const LEGAL_UPDATED = '17 December 2026';
+export const LEGAL_UPDATED = '20 December 2026';
 const ISSUES = 'https://github.com/21f2001553/yaad-karo/issues';
 
 export interface LegalSection {
@@ -78,7 +78,7 @@ export const PRIVACY: LegalDoc = {
     {
       title: 'Google sign-in and Google Drive backup (optional)',
       body: [
-        'Sign-in happens in your browser with Google. Google shares your name, email address and profile photo with the app; they are kept on your device only. Backups are saved to a hidden app folder in your own Google Drive (the drive.appdata permission), which lets Yaad Karo see only its own backup file and none of your other files. When you sign in with Google, the same popup asks for this folder and, if you allow it, the app backs up automatically a few seconds after each change; you can untick Drive in that popup and back up by hand instead. Our servers never receive your Google data or tokens.',
+        'Sign-in happens with Google, in your browser on the website or in Google\'s own sign-in sheet in the Android and iPhone apps. Google shares your name, email address and profile photo with the app; they are kept on your device only. Backups are saved to a hidden app folder in your own Google Drive (the drive.appdata permission), which lets Yaad Karo see only its own backup file and none of your other files. When you sign in with Google, the same screen asks for this folder and, if you allow it, the app backs up automatically a few seconds after each change; you can untick Drive there and back up by hand instead. Our servers never receive your Google data or tokens.',
         'Yaad Karo\'s use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. You can remove access at any time at myaccount.google.com/permissions.',
       ],
     },
@@ -102,6 +102,7 @@ export const PRIVACY: LegalDoc = {
         'Brevo (sending emails)',
         'GitHub Pages (website hosting)',
         'Google (sign-in and Drive backup, only if you use them)',
+        'Apple (Sign in with Apple in the iPhone app, only if you use it; Apple may give us a private relay email address instead of your real one)',
       ],
     },
     {
